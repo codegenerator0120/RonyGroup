@@ -1,0 +1,62 @@
+{
+  "/images/projects/documind.png": {
+    "width": 1600,
+    "height": 1000,
+    "blurDataURL": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoQAAoAA4BaJbAC7AD2OsfmstAA/vXcjn5MwYZskF+KFe09u4AgrASzA3K3iTGf0eDWHngiZi2NeNeo+U9IhSJD85AAAA=="
+  },
+  "/images/projects/huddle.png": {
+    "width": 1600,
+    "height": 1000,
+    "blurDataURL": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADQAQCdASoQAAoAA4BaJZgC7AEfnQQ80AD+9uA2YZAC4bXoTCdlIKI2Zt0BxObrah488gdXgt5lAEgAAAA="
+  },
+  "/images/projects/pixelpact.png": {
+    "width": 1600,
+    "height": 1000,
+    "blurDataURL": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABwAgCdASoQAAoAA4BaJagCdH8AGJnil/odiOoAAP70v1tFczcJmqKtkPZleL1RzHt6Kv2Q4gGsvsbBtjYHLWzvGRJZeeSHROileFdKzbQclyx/nCgCGgAA"
+  },
+  "/images/projects/ronyboard.png": {
+    "width": 1600,
+    "height": 1000,
+    "blurDataURL": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAAAQAgCdASoQAAoAA4BaJaACdAEPAoX8NNxgAP73xg3M9lFS1qZsJ+MXGBnZwtf9iHK4FBbNmcsl/rZsH1W64AAA"
+  },
+  "/images/projects/ronybook.png": {
+    "width": 1600,
+    "height": 1000,
+    "blurDataURL": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoQAAoAA4BaJbACdAEPewHLuaAA/vbg234Q20DS7xOTN6c+Qhfq/ZEI1+6CeZi0GW7HNvAWg5Q4AA=="
+  },
+  "/images/projects/ronybot.png": {
+    "width": 1600,
+    "height": 1000,
+    "blurDataURL": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADwAQCdASoQAAoAA4BaJagC7AEPfsV0DMAA/veYTxvf3EV7u7WSB/LCFgpQbDb7CMoqMzSV3ubE3sMZAAA="
+  },
+  "/images/team/alex.png": {
+    "width": 1024,
+    "height": 1024,
+    "blurDataURL": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABQAgCdASoQABAAA4BaJbACdH8AGCbqx8Zf4sAA/vd8+jKDmIs3tWYdbHbzGRD9R0S91meeT070XQv73fN4oJGPJ4RmihKsv3q08/1EFIKVJfTrHAA="
+  },
+  "/images/team/daniel.png": {
+    "width": 1024,
+    "height": 1024,
+    "blurDataURL": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAwAgCdASoQABAAA4BaJaACdH8AGAHAIzTnQAD+94DQP3Gw3CfiMb6+WpENOA+05XHYyjBj7/OOCUu7L3i6wAHf4lJ7TMYxS/9FFRm4TNvkngAA"
+  },
+  "/images/team/leo.png": {
+    "width": 1024,
+    "height": 1024,
+    "blurDataURL": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADwAQCdASoQABAAA4BaJbACdAEN5QDUZwAA/vhU//YrBHwhruW2nseCIWAaBpVRT+LpRYqQVqUkTtCXnA0B6nRleKeKuhhgykcTMGt4bbJEiFEg+zQAQ28iMAA="
+  },
+  "/images/team/mina.png": {
+    "width": 1024,
+    "height": 1024,
+    "blurDataURL": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABQAgCdASoQABAAA4BaJbACdH8AGCbeyKpxDuAA/vhUwvNt5RZcK9KPE2FRz5KIDY7shDuU4jssXA16sY+m1viEUvN39gdBJLDqU36sxEIvymEAAAA="
+  },
+  "/images/team/sara.png": {
+    "width": 1024,
+    "height": 1024,
+    "blurDataURL": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQAgCdASoQABAAA4BaJbACdAED/NLZd0gAAP73gE+5yFO3B5cOXVWsoiyVXbkUpJ1I3jTVVHXTZSHAbHdkOXUe7OT/TrCEinXOaH+zHDvvAJLtjPGXaw7FQOlLyNuDWF8AAA=="
+  },
+  "/images/team/yuna.png": {
+    "width": 1024,
+    "height": 1024,
+    "blurDataURL": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAwAgCdASoQABAAA4BaJYgCdAEPh6qZLVhUAAD+93z6NDO0174WoamDyZ17BYPgrOpYxf1JeEcl584kVsuHuieivwWAVGFWO9AGxBKSuGzTAAAA"
+  }
+}

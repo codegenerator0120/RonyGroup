@@ -1,0 +1,267 @@
+/**
+ * RONY GROUP: all site content lives here.
+ * Edit this file to change text, members, projects, and links.
+ * Everything marked PLACEHOLDER was invented to get started; replace it with real info.
+ */
+
+export type DivisionId = "studio" | "ai" | "originals";
+
+export type Division = {
+  id: DivisionId;
+  name: string;
+  short: string;
+  oneLiner: string;
+  services: string[];
+  lead: string; // member id
+};
+
+export type Member = {
+  id: string;
+  name: string; // PLACEHOLDER
+  role: string;
+  division: DivisionId;
+  skills: string[];
+  bio: string;
+  /** Illustrated avatar (GPT concept art, not a real photo). Replace with a real portrait when ready. */
+  image?: string;
+  links: { github?: string; linkedin?: string };
+};
+
+export type Project = {
+  id: string;
+  name: string;
+  division: DivisionId;
+  tagline: string;
+  description: string;
+  tech: string[];
+  contributors: string[]; // member ids
+  status: "Live" | "In progress" | "Coming soon";
+  /** Concept illustration (GPT), not a real product screenshot. Replace with a real capture when it ships. */
+  image?: string;
+  imageAlt?: string;
+  demo?: string;
+  github?: string;
+};
+
+export const site = {
+  name: "Rony Group",
+  headline: ["Many minds.", "One build."],
+  tagline: ["Build.", "Automate.", "Create."],
+  intro:
+    "We're a team of developers who design, build, and launch software together: web apps for businesses, AI that automates work, and products of our own.",
+  email: "hello@ronygroup.dev", // PLACEHOLDER
+  github: "https://github.com/rony-group", // PLACEHOLDER
+  linkedin: "https://www.linkedin.com/company/rony-group", // PLACEHOLDER
+  x: "https://x.com/ronygroup", // PLACEHOLDER
+  year: 2026,
+};
+
+export const nav = [
+  { label: "About", href: "#about" },
+  { label: "Divisions", href: "#divisions" },
+  { label: "Projects", href: "#projects" },
+  { label: "Process", href: "#process" },
+  { label: "Team", href: "#team" },
+  { label: "Contact", href: "#contact" },
+];
+
+export const manifesto = {
+  title: "One team. Every step.",
+  text: "Rony Group started with a simple idea: great software isn't built by one person, it's built by people who trust each other. We plan together, review each other's work, and own every result as a team.",
+  values: [
+    {
+      title: "Build together",
+      text: "Every project has many hands and many eyes. No one ships alone.",
+    },
+    {
+      title: "Own it together",
+      text: 'No "my code" or "your code". Only our product, and our name on it.',
+    },
+    {
+      title: "Ship together",
+      text: "We finish what we start, on time, as one team.",
+    },
+  ],
+};
+
+export const divisions: Division[] = [
+  {
+    id: "studio",
+    name: "Rony Studio",
+    short: "Studio",
+    oneLiner: "Web apps that help businesses run and grow.",
+    services: ["Websites & landing pages", "Custom web apps", "Dashboards & admin panels"],
+    lead: "alex",
+  },
+  {
+    id: "ai",
+    name: "Rony AI Labs",
+    short: "AI Labs",
+    oneLiner: "AI that removes boring, repetitive work.",
+    services: ["AI chatbots & assistants", "Automation workflows", "Smart document tools"],
+    lead: "daniel",
+  },
+  {
+    id: "originals",
+    name: "Rony Originals",
+    short: "Originals",
+    oneLiner: "Our own apps and games, made with love.",
+    services: ["Mobile & web apps", "Games", "Open-source tools"],
+    lead: "leo",
+  },
+];
+
+// PLACEHOLDER team: replace names, roles, skills, and links with the real members.
+export const team: Member[] = [
+  {
+    id: "alex",
+    name: "Alex Rivera",
+    role: "Founder · Full-Stack Lead",
+    division: "studio",
+    skills: ["Next.js", "System design", "Leadership"],
+    bio: "Turns rough ideas into shipped products and keeps the whole team moving in one direction.",
+    image: "/images/team/alex.png",
+    links: { github: "#", linkedin: "#" },
+  },
+  {
+    id: "mina",
+    name: "Mina Cho",
+    role: "Full-Stack Developer",
+    division: "studio",
+    skills: ["React", "Node.js", "PostgreSQL"],
+    bio: "Builds fast, clean interfaces and the APIs behind them. Never leaves a bug behind.",
+    image: "/images/team/mina.png",
+    links: { github: "#", linkedin: "#" },
+  },
+  {
+    id: "daniel",
+    name: "Daniel Okafor",
+    role: "AI Lead",
+    division: "ai",
+    skills: ["LLM apps", "Python", "RAG"],
+    bio: "Makes AI actually useful by connecting models to real business data and real workflows.",
+    image: "/images/team/daniel.png",
+    links: { github: "#", linkedin: "#" },
+  },
+  {
+    id: "sara",
+    name: "Sara Lindqvist",
+    role: "ML & Data Engineer",
+    division: "ai",
+    skills: ["Data pipelines", "Automation", "FastAPI"],
+    bio: "Builds the data plumbing that keeps our AI smart and our dashboards honest.",
+    image: "/images/team/sara.png",
+    links: { github: "#", linkedin: "#" },
+  },
+  {
+    id: "leo",
+    name: "Leo Tanaka",
+    role: "Originals Lead · Game & Mobile",
+    division: "originals",
+    skills: ["Unity", "React Native", "Game design"],
+    bio: "Designs games and apps people want to come back to, and makes them feel alive.",
+    image: "/images/team/leo.png",
+    links: { github: "#", linkedin: "#" },
+  },
+  {
+    id: "yuna",
+    name: "Yuna Petrova",
+    role: "Product Designer · Brand",
+    division: "originals",
+    skills: ["Figma", "UI/UX", "Motion design"],
+    bio: "Gives every Rony product one look and one feel, and guards the brand.",
+    image: "/images/team/yuna.png",
+    links: { github: "#", linkedin: "#" },
+  },
+];
+
+// PLACEHOLDER projects: our planned demos. Update status/links as they ship.
+export const projects: Project[] = [
+  {
+    id: "ronybook",
+    name: "RonyBook",
+    division: "studio",
+    tagline: "Appointment booking for salons & clinics",
+    description: "Online booking, a staff calendar, automatic reminders, and payments in one simple app.",
+    tech: ["Next.js", "PostgreSQL", "Stripe"],
+    contributors: ["alex", "mina", "yuna"],
+    image: "/images/projects/ronybook.png",
+    imageAlt: "Concept illustration of RonyBook: a laptop showing an appointment-booking calendar",
+    status: "In progress",
+  },
+  {
+    id: "ronybot",
+    name: "RonyBot",
+    division: "ai",
+    tagline: "An AI assistant that books real appointments",
+    description: "Answers customer questions from a business's own FAQ and books appointments directly inside RonyBook.",
+    tech: ["Python", "Claude API", "RAG"],
+    contributors: ["daniel", "sara", "alex"],
+    image: "/images/projects/ronybot.png",
+    imageAlt: "Concept illustration of RonyBot: a phone with an AI chat that confirms a booking",
+    status: "In progress",
+  },
+  {
+    id: "pixelpact",
+    name: "Pixel Pact",
+    division: "originals",
+    tagline: "A co-op puzzle game you can only solve together",
+    description: "Two players, two halves of one world. No level can be finished alone.",
+    tech: ["Unity", "C#", "Multiplayer"],
+    contributors: ["leo", "yuna", "daniel"],
+    image: "/images/projects/pixelpact.png",
+    imageAlt: "Concept illustration of Pixel Pact: a pixel-art puzzle world where two characters work together",
+    status: "Coming soon",
+  },
+  {
+    id: "ronyboard",
+    name: "RonyBoard",
+    division: "studio",
+    tagline: "Sales & inventory dashboard for small shops",
+    description: "Live sales, stock alerts, and clear charts that a shop owner understands in five seconds.",
+    tech: ["Next.js", "Supabase", "Charts"],
+    contributors: ["mina", "sara", "alex"],
+    image: "/images/projects/ronyboard.png",
+    imageAlt: "Concept illustration of RonyBoard: a monitor showing a sales and inventory dashboard",
+    status: "Coming soon",
+  },
+  {
+    id: "documind",
+    name: "DocuMind",
+    division: "ai",
+    tagline: "Any document → summary, key points, action items",
+    description: "Drop in a contract, report, or meeting transcript and get what matters in seconds.",
+    tech: ["Python", "FastAPI", "LLMs"],
+    contributors: ["sara", "daniel", "yuna"],
+    image: "/images/projects/documind.png",
+    imageAlt: "Concept illustration of DocuMind: a document turning into summary cards and checklists",
+    status: "Coming soon",
+  },
+  {
+    id: "huddle",
+    name: "Huddle",
+    division: "originals",
+    tagline: "A tiny async stand-up app for remote teams",
+    description: "Share what you did, what's next, and what's blocking you, in 30 seconds a day.",
+    tech: ["React Native", "Expo", "Node.js"],
+    contributors: ["leo", "mina", "yuna"],
+    image: "/images/projects/huddle.png",
+    imageAlt: "Concept illustration of Huddle: two phones showing a team check-in app",
+    status: "Coming soon",
+  },
+];
+
+export const processSteps = [
+  { title: "Discover", text: "We listen first and understand the real problem before writing a line of code." },
+  { title: "Design", text: "We shape the idea into flows, screens, and a clear plan the whole team agrees on." },
+  { title: "Build", text: "We code in small steps, review each other's work, and test everything." },
+  { title: "Launch", text: "We ship, measure, and keep improving, together, long after launch day." },
+];
+
+export const techStack = [
+  "Next.js", "React", "TypeScript", "Tailwind CSS", "Node.js", "Python", "FastAPI", "PostgreSQL",
+  "Supabase", "Claude API", "Unity", "React Native", "Figma", "Docker", "Vercel", "Git",
+];
+
+export const divisionById = Object.fromEntries(divisions.map((d) => [d.id, d])) as Record<DivisionId, Division>;
+export const memberById = Object.fromEntries(team.map((m) => [m.id, m])) as Record<string, Member>;

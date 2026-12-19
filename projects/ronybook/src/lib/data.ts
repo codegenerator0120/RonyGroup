@@ -99,6 +99,22 @@ export async function availability(serviceId: number, staffId: number | null): P
   return out;
 }
 
+/** The earliest bookable time for a service (anyone), scanning forward and stopping at the first open day. */
+export async function nextOpening(serviceId: number): Promise<{ day: string; start: number; staffId: number } | null> {
+  const { query } = await db();
+  const [service] = await query<{ duration_min: number }>("select duration_min from services where id = $1 and active", [serviceId]);
+  if (!service) return null;
+  const ids = await eligibleStaff(query, serviceId, null);
+  const today = nowIn(BUSINESS.timeZone).day;
+  for (let i = 0; i < BUSINESS.windowDays; i++) {
+    const day = addDays(today, i);
+    const staff = await Promise.all(ids.map(async (id) => ({ staffId: id, ...(await staffDay(query, id, day)) })));
+    const [first] = teamSlots(staff, service.duration_min, BUSINESS.step, notBeforeFor(day));
+    if (first) return { day, start: first.start, staffId: first.staffIds[0] };
+  }
+  return null;
+}
+
 export type NewBooking = {
   serviceId: number; staffId: number | null; day: string; start: number;
   name: string; email: string; phone: string; note: string;
@@ -260,6 +276,22 @@ export async function markReminded(id: number) {
 export async function bookingsOn(day: string): Promise<Booking[]> {
   const { query } = await db();
   return query<Booking>(`${BOOKING_SELECT} where b.day = $1 order by b.start_min, b.staff_id`, [day]);
+}
+
+/** Appointments (not cancelled) per day for a run of days, zero-filled. */
+export async function dailyCounts(from: string, days: number): Promise<{ day: string; total: number }[]> {
+  const { query } = await db();
+  const to = addDays(from, days - 1);
+  const rows = await query<{ day: string; total: number }>(
+    `select day::text as day, count(*)::int as total from bookings
+     where day between $1 and $2 and status in ('confirmed', 'completed', 'no_show') group by day`,
+    [from, to],
+  );
+  const by = new Map(rows.map((r) => [r.day, r.total]));
+  return Array.from({ length: days }, (_, i) => {
+    const day = addDays(from, i);
+    return { day, total: by.get(day) ?? 0 };
+  });
 }
 
 /** Booking counts and revenue for a stats row. */

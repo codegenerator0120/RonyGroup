@@ -22,12 +22,3 @@ export function PoweredBy() {
     </a>
   );
 }
-
-/** Lumen Studio's own mark for the demo business. */
-export function LumenMark() {
-  return (
-    <span aria-hidden className="grid size-9 place-items-center rounded-full bg-ink font-display text-lg italic text-paper">
-      L
-    </span>
-  );
-}

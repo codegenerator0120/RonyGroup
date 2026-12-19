@@ -129,11 +129,15 @@ async function seed(db: Db) {
         await q("insert into staff_hours (staff_id, weekday, start_min, end_min) values ($1, $2, $3, $4)", [id, wd, parseTime(from), parseTime(to)]);
     }
 
-    // a few bookings over the next days so the calendar isn't empty
+    // two weeks of history and ten days ahead, so the calendar, stats and week chart look like a real salon
     const today = nowIn(BUSINESS.timeZone).day;
-    const people = ["Emma Wilson", "Liam Brooks", "Olivia Reed", "James Carter", "Sofia Lopez", "Lucas Hayes", "Chloe Bennett", "Ethan Price"];
+    const people = [
+      "Emma Wilson", "Liam Brooks", "Olivia Reed", "James Carter", "Sofia Lopez", "Lucas Hayes", "Chloe Bennett", "Ethan Price",
+      "Grace Kim", "Daniel Ortiz", "Hannah Moore", "Noel Grant", "Ruby Shah", "Owen Clarke", "Isla Novak", "Marco Rossi",
+    ];
+    const patterns = [[60, 210, 330], [0, 120, 270], [30, 180, 300, 420]];
     let k = 0;
-    for (let d = 0; d < 6; d++) {
+    for (let d = -14; d < 10; d++) {
       const day = addDays(today, d);
       const shifts = await q<{ staff_id: number; start_min: number; end_min: number }>(
         "select staff_id, start_min, end_min from staff_hours where weekday = $1 order by staff_id",
@@ -144,16 +148,21 @@ async function seed(db: Db) {
           "select s.id, s.duration_min, s.price_cents from services s join staff_services x on x.service_id = s.id where x.staff_id = $1 and s.price_cents > 0 order by s.sort",
           [sh.staff_id],
         );
-        // two or three appointments per shift, spread out
-        for (const offset of [60, 210, 330].slice(0, 2 + ((d + sh.staff_id) % 2))) {
+        const slots = patterns[(d + 14 + sh.staff_id) % patterns.length];
+        // busier in the past (it's history), lighter ahead so customers still find open times
+        const count = d < 0 ? slots.length : 2 + ((d + sh.staff_id) % 2);
+        for (const offset of slots.slice(0, count)) {
           const s = svc[(k + offset) % svc.length];
           const start = sh.start_min + offset;
           if (start + s.duration_min > sh.end_min) continue;
           const who = people[k++ % people.length];
+          const status = d < 0 ? (k % 13 === 0 ? "no_show" : k % 9 === 0 ? "cancelled" : "completed") : d > 0 && k % 11 === 0 ? "cancelled" : "confirmed";
           await q(
-            `insert into bookings (code, service_id, staff_id, day, start_min, end_min, customer_name, customer_email, price_cents, deposit_cents, paid_cents, reminded_at)
-             select $1::text, $2::int, $3::int, $4::date, $5::int, $6::int, $7::text, $8::text, $9::int, deposit_cents, deposit_cents, now() from services where id = $2`,
-            [`DEMO${String(k).padStart(4, "0")}`, s.id, sh.staff_id, day, start, start + s.duration_min, who, `${who.split(" ")[0].toLowerCase()}@example.com`, s.price_cents],
+            `insert into bookings (code, service_id, staff_id, day, start_min, end_min, customer_name, customer_email, price_cents, status, deposit_cents, paid_cents, refunded_cents, reminded_at)
+             select $1::text, $2::int, $3::int, $4::date, $5::int, $6::int, $7::text, $8::text, $9::int, $10::text, deposit_cents, deposit_cents,
+                    case when $10::text = 'cancelled' then deposit_cents else 0 end, now()
+             from services where id = $2`,
+            [`DEMO${String(k).padStart(4, "0")}`, s.id, sh.staff_id, day, start, start + s.duration_min, who, `${who.split(" ")[0].toLowerCase()}@example.com`, s.price_cents, status],
           );
         }
       }

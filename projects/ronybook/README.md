@@ -5,6 +5,16 @@
 Customers book in under a minute; staff see their day at a glance. RonyBook ships with a demo business,
 *Lumen Studio*, so it looks and works like a real salon from the first run.
 
+**Two faces, one product**
+- **The salon's booking site** (`/`): a warm, editorial design with a live "next openings" panel straight
+  from the availability engine, artwork for every service (photo slots ready: `src/lib/look.ts`), a
+  four-step booking flow with a live "ticket" summary, team and visit sections. Mobile-first, with a
+  sticky booking bar on phones.
+- **The owner's dashboard** (`/dashboard`): a dark product UI with KPI tiles (change vs the same day last
+  week), a week chart, the day calendar, services, team and emails.
+- **Demo mode:** while no `DASHBOARD_PASSCODE` is set, a slim bar explains the demo and offers
+  **Explore as the owner** (`/demo`), which opens the dashboard with a short guided welcome. No passcode needed.
+
 ## Features (v1.1)
 
 **For customers** (`/`)

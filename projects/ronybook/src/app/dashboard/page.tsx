@@ -2,8 +2,9 @@ import Link from "next/link";
 import { setStatusAction } from "@/app/actions";
 import { requireStaff } from "@/lib/auth";
 import { BUSINESS, money } from "@/lib/business";
-import { bookingsOn, dayStats, listStaff, type Booking } from "@/lib/data";
-import { dayLong, duration, initials } from "@/lib/format";
+import { StatTile, WeekChart } from "@/components/charts";
+import { bookingsOn, dailyCounts, dayStats, listStaff, type Booking } from "@/lib/data";
+import { dayLong, dayShort, dayWeekday, duration, initials } from "@/lib/format";
 import { addDays, fmtTime, fmtTime12, isDay, nowIn, weekday } from "@/lib/slots";
 
 const ROW = 64; // px per hour
@@ -13,7 +14,7 @@ const STATUS_STYLE: Record<Booking["status"], string> = {
   confirmed: "",
   completed: "opacity-60",
   cancelled: "opacity-40 line-through",
-  no_show: "opacity-50 [background-image:repeating-linear-gradient(135deg,transparent_0_6px,rgb(0_0_0/0.06)_6px_12px)]",
+  no_show: "opacity-50 [background-image:repeating-linear-gradient(135deg,transparent_0_6px,rgb(255_255_255/0.06)_6px_12px)]",
 };
 const STATUS_LABEL: Record<Booking["status"], string> = { pending_payment: "Awaiting deposit", confirmed: "Confirmed", completed: "Completed", cancelled: "Cancelled", no_show: "No-show" };
 
@@ -24,7 +25,16 @@ export default async function Calendar({ searchParams }: PageProps<"/dashboard">
   const day = isDay(sp.day) ? sp.day : now.day;
   const selectedId = Number(sp.b) || null;
 
-  const [allStaff, allBookings, stats] = await Promise.all([listStaff(), bookingsOn(day), dayStats(day)]);
+  const lastWeek = addDays(day, -7);
+  const monday = addDays(day, -((weekday(day) + 6) % 7));
+  const [allStaff, allBookings, stats, before, week] = await Promise.all([
+    listStaff(),
+    bookingsOn(day),
+    dayStats(day),
+    dayStats(lastWeek),
+    dailyCounts(monday, 7),
+  ]);
+  const vs = `last ${dayWeekday(day)}`;
   // expired holds are just noise on the calendar
   const bookings = allBookings.filter((b) => !b.hold_expired);
   const wd = weekday(day);
@@ -42,10 +52,36 @@ export default async function Calendar({ searchParams }: PageProps<"/dashboard">
 
   return (
     <div className="space-y-6">
+      {sp.tour === "1" && (
+        <section aria-label="Welcome" className="relative overflow-hidden rounded-3xl border border-brand/25 bg-[radial-gradient(120%_140%_at_0%_0%,rgb(79_124_255/0.18),transparent_60%)] p-6 sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-ink">Owner view</p>
+              <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight">Welcome to {BUSINESS.name}&apos;s dashboard</h2>
+              <p className="mt-1 max-w-xl text-sm text-muted">This is what the salon sees. Everything is live: book something on the booking site and it appears here instantly.</p>
+            </div>
+            <Link href={link(day)} className="btn-ghost py-1.5 text-xs">Got it</Link>
+          </div>
+          <ol className="mt-5 grid gap-3 text-sm sm:grid-cols-3">
+            {[
+              ["Click an appointment", "See the customer, deposit and reminder status, and mark it completed or a no-show."],
+              ["Check the Emails page", "Every confirmation, reminder and cancellation, with a preview of exactly what was sent."],
+              ["Change a price", "Edit services or working hours. The booking site updates on the next visit."],
+            ].map(([t, d], i) => (
+              <li key={t} className="rounded-2xl border border-line bg-surface/70 p-4">
+                <span className="font-display text-xs font-semibold text-brand-ink">0{i + 1}</span>
+                <p className="mt-1 font-medium">{t}</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted">{d}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-muted">{day === now.day ? "Today" : day < now.day ? "Past day" : "Upcoming"}</p>
-          <h1 className="font-display text-3xl sm:text-4xl">{dayLong(day)}</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{dayLong(day)}</h1>
         </div>
         <div className="flex items-center gap-2">
           <Link href={link(addDays(day, -1))} className="btn-ghost px-3" aria-label="Previous day">←</Link>
@@ -59,21 +95,22 @@ export default async function Calendar({ searchParams }: PageProps<"/dashboard">
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 sm:max-w-3xl sm:grid-cols-4">
-        {[
-          ["Appointments", String(stats.total)],
-          ["Expected revenue", money(stats.revenue)],
-          ["Deposits held", money(stats.deposits)],
-          ["Cancelled", String(stats.cancelled)],
-        ].map(([label, value]) => (
-          <div key={label} className="panel px-4 py-3">
-            <dt className="text-xs text-muted">{label}</dt>
-            <dd className="mt-0.5 font-display text-2xl tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <StatTile label="Appointments" value={String(stats.total)} delta={{ value: stats.total - before.total, vs }} />
+          <StatTile label="Expected revenue" value={money(stats.revenue)} delta={{ value: stats.revenue - before.revenue, vs, fmt: (n) => money(n) }} />
+          <StatTile label="Deposits held" value={money(stats.deposits)} note="Paid online, minus refunds" />
+          <StatTile label="Cancelled" value={String(stats.cancelled)} delta={{ value: stats.cancelled - before.cancelled, vs }} upIsGood={false} />
+        </dl>
+        <WeekChart
+          label="Appointments this week"
+          selected={day}
+          href={(d) => link(d)}
+          data={week.map((w) => ({ ...w, short: dayWeekday(w.day).slice(0, 2), long: dayShort(w.day) }))}
+        />
+      </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_320px]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="panel overflow-x-auto">
           {staff.length === 0 ? (
             <p className="p-10 text-center text-muted">The studio is closed on {dayLong(day).split(",")[0]}s.</p>
@@ -83,7 +120,7 @@ export default async function Calendar({ searchParams }: PageProps<"/dashboard">
               <div className="sticky left-0 z-10 border-b border-line bg-surface" />
               {staff.map((s) => (
                 <div key={s.id} className="flex items-center gap-2 border-b border-l border-line px-3 py-3">
-                  <span aria-hidden className="grid size-7 place-items-center rounded-full text-[10px] font-semibold text-white" style={{ background: s.color }}>
+                  <span aria-hidden className="grid size-8 place-items-center rounded-full text-[10px] font-semibold text-white ring-2 ring-surface" style={{ background: s.color }}>
                     {initials(s.name)}
                   </span>
                   <span className="min-w-0 leading-tight">
@@ -108,10 +145,10 @@ export default async function Calendar({ searchParams }: PageProps<"/dashboard">
                 return (
                   <div key={s.id} className="relative border-l border-line" style={{ height: y(to) }}>
                     {/* off-hours shading */}
-                    <div aria-hidden className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_8px,rgb(0_0_0/0.025)_8px_16px)]" />
+                    <div aria-hidden className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_8px,rgb(255_255_255/0.03)_8px_16px)]" />
                     {shift && <div aria-hidden className="absolute inset-x-0 bg-surface" style={{ top: y(shift.start_min), height: y(shift.end_min) - y(shift.start_min) }} />}
                     {hours.slice(1, -1).map((h) => (
-                      <div key={h} aria-hidden className="absolute inset-x-0 border-t border-line/70" style={{ top: y(h) }} />
+                      <div key={h} aria-hidden className="absolute inset-x-0 border-t border-line" style={{ top: y(h) }} />
                     ))}
                     {bookings
                       .filter((b) => b.staff_id === s.id)
@@ -121,12 +158,12 @@ export default async function Calendar({ searchParams }: PageProps<"/dashboard">
                           href={link(day, b.id)}
                           scroll={false}
                           aria-label={`${fmtTime12(b.start_min)} ${b.service_name} with ${b.customer_name}, ${STATUS_LABEL[b.status]}`}
-                          className={`absolute inset-x-1.5 overflow-hidden rounded-lg border-l-[3px] px-2.5 py-1.5 text-left text-xs transition-shadow hover:shadow-md ${STATUS_STYLE[b.status]} ${selectedId === b.id ? "ring-2 ring-ink" : ""}`}
+                          className={`absolute inset-x-1.5 overflow-hidden rounded-lg border-l-[3px] px-2.5 py-1.5 text-left text-xs transition-[filter,box-shadow] hover:brightness-125 ${STATUS_STYLE[b.status]} ${selectedId === b.id ? "ring-2 ring-brand" : ""}`}
                           style={{
                             top: y(b.start_min) + 1,
                             height: Math.max(y(b.end_min) - y(b.start_min) - 2, 22),
                             borderColor: b.staff_color,
-                            background: `color-mix(in oklab, ${b.staff_color} 12%, white)`,
+                            background: `color-mix(in oklab, ${b.staff_color} 22%, #0d0f17)`,
                           }}
                         >
                           <span className="block truncate font-medium text-ink">
@@ -160,11 +197,11 @@ export default async function Calendar({ searchParams }: PageProps<"/dashboard">
             <div>
               <p className="text-xs text-muted">{STATUS_LABEL[selected.status]} · {selected.code}</p>
               {sp.err === "taken" && (
-                <p role="alert" className="mt-2 rounded-lg bg-bad/8 px-3 py-2 text-xs text-bad">
+                <p role="alert" className="mt-2 rounded-lg bg-bad/10 px-3 py-2 text-xs text-bad">
                   Can&apos;t restore: that time is now taken by another appointment.
                 </p>
               )}
-              <h2 className="mt-1 font-display text-2xl">{selected.customer_name}</h2>
+              <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight">{selected.customer_name}</h2>
               <dl className="mt-4 space-y-2 text-sm">
                 {[
                   ["Service", selected.service_name],

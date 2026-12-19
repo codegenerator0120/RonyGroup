@@ -81,7 +81,11 @@ body {
 .card {
   position: relative;
   border-radius: 1.25rem;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01));
+  /* frosted, nearly solid surface so the background threads never cross card text */
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01)),
+    rgb(10 11 18 / 0.88);
+  backdrop-filter: blur(14px);
   border: 1px solid var(--color-line);
   transition:
     transform 0.2s var(--ease-converge),

@@ -11,6 +11,7 @@ The team portfolio site for Rony Group: one team, three divisions (Studio · AI 
 | `docs/02-brand.md` | Brand guide: colors, fonts, motion rules |
 | `docs/03-gpt-prompts.md` | Image prompts to run in GPT |
 | `site/` | The website (Next.js + Tailwind + Motion) |
+| `projects/ronybook/` | **RonyBook**: appointment booking for salons & clinics ([README](projects/ronybook/README.md)) |
 
 ## Run the site
 ```bash

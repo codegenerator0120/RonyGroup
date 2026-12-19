@@ -188,6 +188,7 @@ export const projects: Project[] = [
     image: "/images/projects/ronybook.png",
     imageAlt: "Concept illustration of RonyBook: a laptop showing an appointment-booking calendar",
     status: "In progress",
+    github: "https://github.com/codegenerator0120/RonyGroup/tree/main/projects/ronybook",
   },
   {
     id: "ronybot",

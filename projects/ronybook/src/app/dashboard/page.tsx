@@ -9,12 +9,13 @@ import { addDays, fmtTime, fmtTime12, isDay, nowIn, weekday } from "@/lib/slots"
 const ROW = 64; // px per hour
 
 const STATUS_STYLE: Record<Booking["status"], string> = {
+  pending_payment: "border-dashed opacity-80",
   confirmed: "",
   completed: "opacity-60",
   cancelled: "opacity-40 line-through",
   no_show: "opacity-50 [background-image:repeating-linear-gradient(135deg,transparent_0_6px,rgb(0_0_0/0.06)_6px_12px)]",
 };
-const STATUS_LABEL: Record<Booking["status"], string> = { confirmed: "Confirmed", completed: "Completed", cancelled: "Cancelled", no_show: "No-show" };
+const STATUS_LABEL: Record<Booking["status"], string> = { pending_payment: "Awaiting deposit", confirmed: "Confirmed", completed: "Completed", cancelled: "Cancelled", no_show: "No-show" };
 
 export default async function Calendar({ searchParams }: PageProps<"/dashboard">) {
   await requireStaff(); // layouts don't guard pages on their own, so every page checks
@@ -23,7 +24,9 @@ export default async function Calendar({ searchParams }: PageProps<"/dashboard">
   const day = isDay(sp.day) ? sp.day : now.day;
   const selectedId = Number(sp.b) || null;
 
-  const [allStaff, bookings, stats] = await Promise.all([listStaff(), bookingsOn(day), dayStats(day)]);
+  const [allStaff, allBookings, stats] = await Promise.all([listStaff(), bookingsOn(day), dayStats(day)]);
+  // expired holds are just noise on the calendar
+  const bookings = allBookings.filter((b) => !b.hold_expired);
   const wd = weekday(day);
   // columns: active staff working today, plus anyone who has bookings that day
   const staff = allStaff.filter((s) => (s.active && s.hours.some((h) => h.weekday === wd)) || bookings.some((b) => b.staff_id === s.id));
@@ -56,10 +59,11 @@ export default async function Calendar({ searchParams }: PageProps<"/dashboard">
         </div>
       </div>
 
-      <dl className="grid grid-cols-3 gap-3 sm:max-w-xl">
+      <dl className="grid grid-cols-2 gap-3 sm:max-w-3xl sm:grid-cols-4">
         {[
           ["Appointments", String(stats.total)],
           ["Expected revenue", money(stats.revenue)],
+          ["Deposits held", money(stats.deposits)],
           ["Cancelled", String(stats.cancelled)],
         ].map(([label, value]) => (
           <div key={label} className="panel px-4 py-3">
@@ -125,7 +129,10 @@ export default async function Calendar({ searchParams }: PageProps<"/dashboard">
                             background: `color-mix(in oklab, ${b.staff_color} 12%, white)`,
                           }}
                         >
-                          <span className="block truncate font-medium text-ink">{b.customer_name}</span>
+                          <span className="block truncate font-medium text-ink">
+                            {b.status === "pending_payment" && <span className="text-muted">Hold · </span>}
+                            {b.customer_name}
+                          </span>
                           <span className="block truncate text-muted">
                             {fmtTime(b.start_min)} · {b.service_name}
                           </span>
@@ -164,6 +171,10 @@ export default async function Calendar({ searchParams }: PageProps<"/dashboard">
                   ["With", selected.staff_name],
                   ["Time", `${fmtTime12(selected.start_min)} – ${fmtTime12(selected.end_min)} (${duration(selected.end_min - selected.start_min)})`],
                   ["Price", money(selected.price_cents)],
+                  ...(selected.deposit_cents > 0
+                    ? [["Deposit", selected.paid_cents > 0 ? `${money(selected.paid_cents)} paid${selected.refunded_cents > 0 ? `, ${money(selected.refunded_cents)} refunded` : ""}` : `${money(selected.deposit_cents)} not paid yet`]]
+                    : []),
+                  ["Reminder", selected.reminded ? "Sent" : "Not yet"],
                   ["Email", selected.customer_email],
                   ["Phone", selected.customer_phone || "—"],
                   ["Note", selected.note || "—"],
@@ -175,7 +186,7 @@ export default async function Calendar({ searchParams }: PageProps<"/dashboard">
                 ))}
               </dl>
               <div className="mt-5 grid grid-cols-2 gap-2">
-                {(["completed", "no_show", "cancelled", "confirmed"] as const)
+                {(selected.status === "pending_payment" ? (["confirmed", "cancelled"] as const) : (["completed", "no_show", "cancelled", "confirmed"] as const))
                   .filter((st) => st !== selected.status)
                   .map((st) => (
                     <form key={st} action={setStatusAction}>
@@ -183,7 +194,11 @@ export default async function Calendar({ searchParams }: PageProps<"/dashboard">
                       <input type="hidden" name="status" value={st} />
                       <input type="hidden" name="day" value={day} />
                       <button type="submit" className={`btn-ghost w-full text-xs ${st === "cancelled" ? "text-bad" : ""}`}>
-                        {st === "confirmed" ? "Restore" : `Mark ${STATUS_LABEL[st].toLowerCase()}`}
+                        {st === "confirmed"
+                          ? selected.status === "pending_payment" ? "Confirm without deposit" : "Restore"
+                          : st === "cancelled" && selected.paid_cents > selected.refunded_cents
+                            ? "Cancel & refund"
+                            : `Mark ${STATUS_LABEL[st].toLowerCase()}`}
                       </button>
                     </form>
                   ))}

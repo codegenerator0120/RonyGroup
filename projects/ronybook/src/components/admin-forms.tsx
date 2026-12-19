@@ -30,7 +30,7 @@ export function ServiceForm({ service }: { service?: Service }) {
   const [state, submit, pending] = useActionState<FormState, FormData>(saveServiceAction, undefined);
   const key = service?.id ?? "new";
   return (
-    <form action={submit} className="panel grid gap-4 p-5 sm:grid-cols-[2fr_1fr_1fr]">
+    <form action={submit} className="panel grid gap-4 p-5 sm:grid-cols-[2fr_1fr_1fr_1fr]">
       {service && <input type="hidden" name="id" value={service.id} />}
       <div>
         <label htmlFor={`name-${key}`} className="label">Name</label>
@@ -44,11 +44,15 @@ export function ServiceForm({ service }: { service?: Service }) {
         <label htmlFor={`price-${key}`} className="label">Price ($)</label>
         <input id={`price-${key}`} name="price" type="number" required min={0} step="0.01" defaultValue={service ? service.price_cents / 100 : ""} className="field" />
       </div>
-      <div className="sm:col-span-3">
+      <div>
+        <label htmlFor={`dep-${key}`} className="label">Deposit online ($)</label>
+        <input id={`dep-${key}`} name="deposit" type="number" min={0} step="0.01" defaultValue={service ? service.deposit_cents / 100 : 0} className="field" />
+      </div>
+      <div className="sm:col-span-4">
         <label htmlFor={`desc-${key}`} className="label">Description</label>
         <input id={`desc-${key}`} name="description" maxLength={300} defaultValue={service?.description} className="field" />
       </div>
-      <div className="flex flex-wrap items-center gap-4 sm:col-span-3">
+      <div className="flex flex-wrap items-center gap-4 sm:col-span-4">
         <Toggle name="active" defaultChecked={service?.active ?? true} label="Bookable online" />
         <div className="ml-auto flex items-center gap-3">
           <Feedback state={state} />

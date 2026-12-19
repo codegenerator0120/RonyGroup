@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/dashboard", label: "Calendar" },
   { href: "/dashboard/services", label: "Services" },
   { href: "/dashboard/team", label: "Team" },
+  { href: "/dashboard/emails", label: "Emails" },
 ] as const;
 
 export function DashNav() {

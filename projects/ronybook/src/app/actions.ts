@@ -3,10 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkPasscode, endSession, requireStaff, startSession } from "@/lib/auth";
-import {
-  BookingError, cancelByCustomer, createBooking, saveService, saveStaff, setBookingStatus,
-  type Booking,
-} from "@/lib/data";
+import { BookingError, getBooking, saveService, saveStaff, type Booking } from "@/lib/data";
+import { book, completePayment, customerCancel, housekeeping, staffSetStatus } from "@/lib/lifecycle";
+import { checkoutUrl, paymentMode } from "@/lib/payments";
 import { isDay, parseTime } from "@/lib/slots";
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -32,24 +31,44 @@ export async function bookAction(_: FormState, f: FormData): Promise<FormState> 
   if (name.length < 2) return { error: "Please enter your name." };
   if (!EMAIL.test(email)) return { error: "Please enter a valid email address." };
 
-  let code: string;
+  let next: string;
   try {
-    code = await createBooking({ serviceId, staffId, day, start, name, email, phone, note });
+    next = await book({ serviceId, staffId, day, start, name, email, phone, note });
   } catch (err) {
     if (err instanceof BookingError) return { error: err.message };
     console.error("[book]", err);
     return { error: "Something went wrong. Please try again." };
   }
   revalidatePath("/dashboard");
-  redirect(`/b/${code}?new=1`);
+  redirect(next); // the booking page, our demo checkout, or Stripe Checkout
 }
 
 export async function cancelAction(f: FormData) {
   const code = str(f, "code", 20);
-  await cancelByCustomer(code);
-  revalidatePath(`/b/${code}`);
+  const b = await getBooking(code);
+  await customerCancel(code);
   revalidatePath("/dashboard");
-  redirect(`/b/${code}`);
+  // releasing an unpaid hold sends the customer back to pick another time
+  redirect(b?.status === "pending_payment" ? "/?released=1" : `/b/${code}`);
+}
+
+/** "Complete payment" on a booking that's still waiting for its deposit. */
+export async function resumePaymentAction(f: FormData) {
+  const b = await getBooking(str(f, "code", 20));
+  if (!b || b.status !== "pending_payment" || b.hold_expired) redirect(b ? `/b/${b.code}` : "/");
+  redirect(await checkoutUrl(b));
+}
+
+/** The demo checkout's "Pay" button. Only exists while Stripe isn't configured. */
+export async function demoPayAction(f: FormData) {
+  if (paymentMode() !== "demo") throw new Error("Demo payments are disabled when Stripe is configured.");
+  const b = await getBooking(str(f, "code", 20));
+  if (!b) redirect("/");
+  if (b.status === "pending_payment" && !b.hold_expired) {
+    await completePayment(b.code, `demo_${Date.now().toString(36)}`, b.deposit_cents);
+    revalidatePath("/dashboard");
+  }
+  redirect(`/b/${b.code}?new=1`);
 }
 
 /* ---------------- staff ---------------- */
@@ -72,7 +91,7 @@ export async function setStatusAction(f: FormData) {
   const id = int(f.get("id"));
   const status = str(f, "status") as Booking["status"];
   if (Number.isNaN(id) || !STATUSES.includes(status)) return;
-  const ok = await setBookingStatus(id, status);
+  const ok = await staffSetStatus(id, status);
   revalidatePath("/dashboard");
   const day = str(f, "day", 10);
   if (!ok && isDay(day)) redirect(`/dashboard?day=${day}&b=${id}&err=taken`);
@@ -86,11 +105,17 @@ export async function saveServiceAction(_: FormState, f: FormData): Promise<Form
   const description = str(f, "description", 300);
   const duration = int(f.get("duration"));
   const price = Number(str(f, "price", 12) || "0");
+  const deposit = Number(str(f, "deposit", 12) || "0");
   if (id !== undefined && Number.isNaN(id)) return { error: "Unknown service." };
   if (name.length < 2) return { error: "Give the service a name." };
   if (Number.isNaN(duration) || duration < 5 || duration > 480 || duration % 5) return { error: "Duration must be 5–480 minutes, in steps of 5." };
   if (!Number.isFinite(price) || price < 0 || price > 100000) return { error: "Enter a valid price." };
-  await saveService({ id, name, description, duration_min: duration, price_cents: Math.round(price * 100), active: f.get("active") === "on" });
+  if (!Number.isFinite(deposit) || deposit < 0 || deposit > price) return { error: "The deposit must be between $0 and the price." };
+  if (deposit > 0 && deposit < 0.5) return { error: "Online deposits must be at least $0.50 (or $0 for none)." };
+  await saveService({
+    id, name, description, duration_min: duration,
+    price_cents: Math.round(price * 100), deposit_cents: Math.round(deposit * 100), active: f.get("active") === "on",
+  });
   revalidatePath("/", "layout");
   return { ok: id ? "Saved." : "Service added." };
 }
@@ -118,4 +143,12 @@ export async function saveStaffAction(_: FormState, f: FormData): Promise<FormSt
   await saveStaff({ id, name, role, color, active: f.get("active") === "on", serviceIds, hours });
   revalidatePath("/", "layout");
   return { ok: id ? "Saved." : "Team member added." };
+}
+
+/** Dashboard button: run the reminder/hold chores now instead of waiting for the timer. */
+export async function runHousekeepingAction(_: FormState, _f: FormData): Promise<FormState> {
+  await requireStaff();
+  const r = await housekeeping();
+  revalidatePath("/dashboard", "layout");
+  return { ok: `${r.reminders} reminder${r.reminders === 1 ? "" : "s"} sent, ${r.released} expired hold${r.released === 1 ? "" : "s"} released.` };
 }

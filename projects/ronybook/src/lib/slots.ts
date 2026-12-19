@@ -119,3 +119,9 @@ export function nowIn(timeZone: string, at: Date = new Date()): { day: string; m
   );
   return { day: `${parts.year}-${parts.month}-${parts.day}`, minute: Number(parts.hour) * 60 + Number(parts.minute) };
 }
+
+/** Minutes from `now` until `day` at `startMin` (negative when it's in the past). */
+export function minutesUntil(day: string, startMin: number, now: { day: string; minute: number }): number {
+  const days = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${now.day}T00:00:00Z`)) / 86_400_000);
+  return days * 1440 + startMin - now.minute;
+}

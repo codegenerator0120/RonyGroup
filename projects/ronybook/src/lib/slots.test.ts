@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, fmtTime, fmtTime12, freeStarts, isDay, nowIn, overlaps, parseTime, teamSlots, weekday } from "./slots.ts";
+import { addDays, fmtTime, fmtTime12, freeStarts, isDay, minutesUntil, nowIn, overlaps, parseTime, teamSlots, weekday } from "./slots.ts";
 
 const H = (s: string, e: string) => ({ start: parseTime(s), end: parseTime(e) });
 
@@ -71,4 +71,11 @@ test("nowIn reads the clock in the business time zone", () => {
   const at = new Date("2026-12-19T03:30:00Z");
   assert.deepEqual(nowIn("UTC", at), { day: "2026-12-19", minute: 210 });
   assert.deepEqual(nowIn("America/New_York", at), { day: "2026-12-18", minute: 22 * 60 + 30 });
+});
+
+test("minutesUntil counts across days and months", () => {
+  const now = { day: "2026-12-31", minute: 22 * 60 };
+  assert.equal(minutesUntil("2026-12-31", 23 * 60, now), 60);
+  assert.equal(minutesUntil("2027-01-01", 9 * 60, now), 11 * 60);
+  assert.equal(minutesUntil("2026-12-30", 22 * 60, now), -1440);
 });

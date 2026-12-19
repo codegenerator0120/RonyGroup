@@ -74,6 +74,30 @@ create table if not exists bookings (
   created_at timestamptz not null default now()
 );
 create index if not exists bookings_staff_day on bookings (staff_id, day);
+
+-- v1.1: deposits, payment holds, reminders, email outbox (safe to re-run)
+alter table services add column if not exists deposit_cents int not null default 0;
+alter table bookings add column if not exists deposit_cents int not null default 0;
+alter table bookings add column if not exists paid_cents int not null default 0;
+alter table bookings add column if not exists refunded_cents int not null default 0;
+alter table bookings add column if not exists payment_ref text;
+alter table bookings add column if not exists hold_expires_at timestamptz;
+alter table bookings add column if not exists reminded_at timestamptz;
+alter table bookings drop constraint if exists bookings_status_check;
+alter table bookings add constraint bookings_status_check check (status in ('pending_payment', 'confirmed', 'completed', 'cancelled', 'no_show'));
+create table if not exists outbox (
+  id serial primary key,
+  booking_id int references bookings(id) on delete set null,
+  kind text not null,
+  to_email text not null,
+  subject text not null,
+  html text not null,
+  text_body text not null,
+  status text not null check (status in ('sent', 'logged', 'failed')),
+  error text,
+  created_at timestamptz not null default now()
+);
+create unique index if not exists outbox_once on outbox (booking_id, kind) where kind in ('confirmation', 'reminder', 'cancellation') and status <> 'failed';
 `;
 
 /** Demo data so a fresh install looks like a real, busy salon. */
@@ -81,15 +105,16 @@ async function seed(db: Db) {
   const [{ n }] = await db.query<{ n: number }>("select count(*)::int as n from services");
   if (n > 0) return;
   await db.tx(async (q) => {
-    const services: [string, string, number, number][] = [
-      ["Haircut & style", "Wash, precision cut, and blow-dry finish.", 45, 5500],
-      ["Color & gloss", "Single-process color with a shine-boosting gloss.", 90, 12000],
-      ["Beard trim", "Shape, line-up, and hot towel.", 20, 2500],
-      ["Signature facial", "Deep cleanse, exfoliation, and hydrating mask.", 60, 8500],
-      ["Free consultation", "15 minutes to plan your look. No charge.", 15, 0],
+    // name, description, minutes, price, deposit (paid online when booking)
+    const services: [string, string, number, number, number][] = [
+      ["Haircut & style", "Wash, precision cut, and blow-dry finish.", 45, 5500, 0],
+      ["Color & gloss", "Single-process color with a shine-boosting gloss.", 90, 12000, 3000],
+      ["Beard trim", "Shape, line-up, and hot towel.", 20, 2500, 0],
+      ["Signature facial", "Deep cleanse, exfoliation, and hydrating mask.", 60, 8500, 2000],
+      ["Free consultation", "15 minutes to plan your look. No charge.", 15, 0, 0],
     ];
     for (const [i, s] of services.entries())
-      await q("insert into services (name, description, duration_min, price_cents, sort) values ($1, $2, $3, $4, $5)", [...s, i]);
+      await q("insert into services (name, description, duration_min, price_cents, deposit_cents, sort) values ($1, $2, $3, $4, $5, $6)", [...s, i]);
 
     const staff: [string, string, string, number[], [number, string, string][]][] = [
       // name, role, color, service sort indexes, [weekday, from, to]
@@ -126,8 +151,8 @@ async function seed(db: Db) {
           if (start + s.duration_min > sh.end_min) continue;
           const who = people[k++ % people.length];
           await q(
-            `insert into bookings (code, service_id, staff_id, day, start_min, end_min, customer_name, customer_email, price_cents)
-             values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+            `insert into bookings (code, service_id, staff_id, day, start_min, end_min, customer_name, customer_email, price_cents, deposit_cents, paid_cents, reminded_at)
+             select $1::text, $2::int, $3::int, $4::date, $5::int, $6::int, $7::text, $8::text, $9::int, deposit_cents, deposit_cents, now() from services where id = $2`,
             [`DEMO${String(k).padStart(4, "0")}`, s.id, sh.staff_id, day, start, start + s.duration_min, who, `${who.split(" ")[0].toLowerCase()}@example.com`, s.price_cents],
           );
         }

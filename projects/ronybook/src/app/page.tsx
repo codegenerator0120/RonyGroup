@@ -6,8 +6,9 @@ import { BUSINESS, WEEKDAYS } from "@/lib/business";
 import { listServices, listStaff } from "@/lib/data";
 import { fmtTime12 } from "@/lib/slots";
 
-export default async function Home() {
+export default async function Home({ searchParams }: PageProps<"/">) {
   await connection(); // live data on every request
+  const { released } = await searchParams;
   const [services, staff] = await Promise.all([listServices({ activeOnly: true }), listStaff({ activeOnly: true })]);
 
   // opening hours = the union of everyone's shifts, per weekday
@@ -61,6 +62,11 @@ export default async function Home() {
         </dl>
       </section>
 
+      {released === "1" && (
+        <p role="status" className="mb-4 rounded-xl bg-brand/[0.06] px-4 py-3 text-sm text-brand-ink">
+          No problem. That time has been released. Pick another one whenever you&apos;re ready.
+        </p>
+      )}
       <BookingFlow services={services} staff={staff} />
 
       <footer className="mt-16 flex flex-col items-center justify-between gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row">

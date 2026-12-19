@@ -115,7 +115,10 @@ export function BookingFlow({ services, staff }: { services: Service[]; staff: S
                     <span className="text-sm font-medium tabular-nums">{money(s.price_cents)}</span>
                   </span>
                   <span className="mt-1 block text-sm leading-snug text-muted">{s.description}</span>
-                  <span className="mt-2 block text-xs text-faint">{duration(s.duration_min)}</span>
+                  <span className="mt-2 block text-xs text-faint">
+                    {duration(s.duration_min)}
+                    {s.deposit_cents > 0 && <span className="text-brand-ink"> · {money(s.deposit_cents)} deposit online</span>}
+                  </span>
                 </button>
               );
             })}
@@ -253,9 +256,17 @@ export function BookingFlow({ services, staff }: { services: Service[]; staff: S
                 )}
                 <div className="sm:col-span-2">
                   <button type="submit" disabled={submitting} className="btn w-full py-3 sm:w-auto sm:px-8">
-                    {submitting ? "Booking…" : `Confirm booking · ${money(service.price_cents)}`}
+                    {submitting
+                      ? "Booking…"
+                      : service.deposit_cents > 0
+                        ? `Continue to payment · ${money(service.deposit_cents)} deposit`
+                        : `Confirm booking · ${money(service.price_cents)}`}
                   </button>
-                  <p className="mt-2 text-xs text-muted">Pay at the studio. Free cancellation up to 2 hours before.</p>
+                  <p className="mt-2 text-xs text-muted">
+                    {service.deposit_cents > 0
+                      ? `We hold your time for 30 minutes while you pay. The rest (${money(service.price_cents - service.deposit_cents)}) is due at the studio. Cancel up to 2 hours before for a full refund.`
+                      : "Pay at the studio. Free cancellation up to 2 hours before."}
+                  </p>
                 </div>
               </form>
             )}
@@ -287,6 +298,12 @@ export function BookingFlow({ services, staff }: { services: Service[]; staff: S
           <span className="text-sm text-muted">Total</span>
           <span className="font-display text-2xl">{service ? money(service.price_cents) : "—"}</span>
         </div>
+        {service && service.deposit_cents > 0 && (
+          <p className="mt-2 flex justify-between text-sm">
+            <span className="text-muted">Due now (deposit)</span>
+            <span className="font-medium text-brand-ink">{money(service.deposit_cents)}</span>
+          </p>
+        )}
       </aside>
     </div>
   );

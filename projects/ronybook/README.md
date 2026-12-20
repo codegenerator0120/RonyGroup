@@ -12,6 +12,10 @@ Customers book in under a minute; staff see their day at a glance. RonyBook ship
   sticky booking bar on phones.
 - **The owner's dashboard** (`/dashboard`): a dark product UI with KPI tiles (change vs the same day last
   week), a week chart, the day calendar, services, team and emails.
+- **RonyBot, the AI receptionist** (Rony AI Labs): a chat bubble on the booking site. Customers ask in their
+  own words ("haircut with Ava Saturday morning?"), get real open times as tappable chips, and book, move or
+  cancel through **Confirm cards**. The owner gets Conversations, an Inbox for handoffs, and Bot settings.
+  See [RonyBot](#ronybot-ai-receptionist) below.
 - **Demo mode:** while no `DASHBOARD_PASSCODE` is set, a slim bar explains the demo and offers
   **Explore as the owner** (`/demo`), which opens the dashboard with a short guided welcome. No passcode needed.
 
@@ -42,6 +46,43 @@ Customers book in under a minute; staff see their day at a glance. RonyBook ship
 - Each booking gets each kind of email at most once, even if the reminder job runs twice.
 - Every staff page and staff action checks the session itself (signed, httpOnly cookie).
 
+## RonyBot (AI receptionist)
+
+RonyBot runs on Claude (`claude-opus-5-5`) through the Messages API with our own agent loop
+(`src/bot/agent.ts`). Conversations are stored in RonyBook's own Postgres.
+
+**How it stays safe and honest**
+- **The model never touches the database.** It can only call nine tools (`src/bot/tools.ts`): studio info,
+  services, team, open times, look up a booking, and *propose* a booking, cancellation, move or handoff.
+  Every input is validated again on the server, and the tools use the same availability engine and
+  lifecycle as the booking page. That keeps one set of rules for double bookings, notice, the 2-hour
+  cutoff, deposits and refunds.
+- **Nothing changes without a click.** `propose_*` tools only create a card. The customer's **Confirm** goes
+  straight to `/api/bot/confirm`, not through the model. A card works once, expires after 10 minutes, and
+  only works in the chat that made it. Prompt injection ("cancel everyone's bookings") has nothing to act with.
+- **Privacy:** a booking can only be looked up with its code *and* email, with the same answer for "wrong
+  code" and "wrong email". Visitor IPs are stored only as a salted hash. Transcripts are deleted after 30 days.
+- **Costs and abuse:** 1,000 characters per message, 20 messages per chat, 5 new chats per hour per visitor,
+  and a $0.50 spend cap per chat. Each chat's cost is shown on the dashboard.
+- **Model settings:** effort `low` (it's chat). Prompt caching covers the fixed instructions and tool
+  definitions and the conversation so far. Live data comes from tools, so an owner's edit never breaks the
+  cache. **Server-side fallbacks** are on, so if Claude declines a reply on safety grounds, the API retries
+  it on a fallback model in the same call.
+- **Off switch:** with no `ANTHROPIC_API_KEY`, or with the bot turned off in Bot settings, the bubble
+  becomes a plain "Book online" button.
+
+**Turn it on:** set `ANTHROPIC_API_KEY` on the server and restart. A typical booking chat costs roughly
+$0.10–0.15 on Opus 5.5. Set `RONYBOT_MODEL` to try another model.
+
+**Test it without an API key:** `scripts/fake-claude.mjs` is a scripted stand-in for the Claude API (not an
+AI). It speaks the real streaming protocol, so the SDK, agent loop, tools, cards and widget all run for real:
+
+```bash
+node scripts/fake-claude.mjs &     # http://127.0.0.1:4010
+ANTHROPIC_BASE_URL=http://127.0.0.1:4010 ANTHROPIC_API_KEY=test npm start
+# then ask the bubble: "Is there parking?" or "I'd like to book a haircut."
+```
+
 ## Run it
 
 ```bash
@@ -70,6 +111,8 @@ Copy `.env.example` to `.env.local`:
 | `STRIPE_WEBHOOK_SECRET` | Verifies Stripe's calls to `/api/stripe/webhook`. Locally: `stripe listen --forward-to localhost:3100/api/stripe/webhook`. |
 | `APP_URL` | Public base URL for Stripe return links and links in emails. |
 | `RESEND_API_KEY` / `EMAIL_FROM` | Delivers email through Resend. Without a key, emails are only logged on the dashboard's Emails page. |
+| `ANTHROPIC_API_KEY` | Turns on RonyBot. Without it, the chat bubble is a "Book online" button. |
+| `RONYBOT_MODEL` | Optional model override (default `claude-opus-5-5`). |
 | `CRON_SECRET` | Protects `GET /api/cron/housekeeping` (send reminders, release holds) for serverless hosts. `vercel.json` schedules it daily; on a normal server a built-in timer runs it every minute. |
 
 The business name, address, slot size, booking window, and notice rules live in `src/lib/business.ts`.
@@ -77,18 +120,20 @@ The business name, address, slot size, booking window, and notice rules live in 
 ## Tests
 
 ```bash
-npm test           # availability engine: slots, overlaps, notice, team merging, time zones
+npm test           # availability engine + RonyBot's tools against an in-memory Postgres:
+                   # validation, Confirm once/expiry/other chat, races, lookup privacy, cancel/move cutoffs, retention
 npm run typecheck
 ```
 
 ## Tech
 
-Next.js 16 (App Router, Server Actions) · React 19 · TypeScript · Tailwind CSS 4 · PostgreSQL (postgres.js / PGlite)
+Next.js 16 (App Router, Server Actions) · React 19 · TypeScript · Tailwind CSS 4 · PostgreSQL (postgres.js / PGlite) · Claude API (`@anthropic-ai/sdk`)
 
 ## Roadmap
 
 - [x] **Payments:** Stripe Checkout deposits for selected services, with automatic refunds
 - [x] **Reminders:** email the day before (SMS next)
-- [ ] **RonyBot:** an AI receptionist that answers questions and books through RonyBook
+- [x] **RonyBot:** an AI receptionist that answers questions and books, moves and cancels through RonyBook
+- [ ] RonyBot evals: about 40 scripted conversations graded on tool calls + tone (needs an API key)
 - [ ] Time off and breaks per staff member
 - [ ] Multiple locations

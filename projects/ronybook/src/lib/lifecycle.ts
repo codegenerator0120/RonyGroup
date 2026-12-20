@@ -9,11 +9,12 @@
 import { BUSINESS, money } from "./business";
 import {
   BookingError, canCustomerCancel, createBooking, dueReminders, expireHolds, getBooking, getBookingById,
-  markCancelled, markPaid, markRefunded, markReminded, owedRefunds, setBookingStatus, type Booking, type NewBooking,
+  markCancelled, markPaid, markRefunded, markReminded, moveBooking, owedRefunds, setBookingStatus, type Booking, type NewBooking,
 } from "./data";
 import { sendBookingEmail } from "./email";
 import { checkoutUrl, refundDeposit } from "./payments";
 import { minutesUntil, nowIn } from "./slots";
+import { pruneBot } from "../bot/store";
 
 const REMINDER_WINDOW = 24 * 60;
 
@@ -40,14 +41,19 @@ async function confirm(b: Booking) {
 
 /** Create a booking and say where the customer goes next (payment or confirmation). */
 export async function book(input: NewBooking): Promise<string> {
+  return (await bookWithCode(input)).next;
+}
+
+/** Same as book(), also returning the booking code (RonyBot needs it). */
+export async function bookWithCode(input: NewBooking): Promise<{ code: string; next: string; needsPayment: boolean }> {
   const { code, needsPayment } = await createBooking(input);
   const b = (await getBooking(code))!;
   if (!needsPayment) {
     await confirm(b);
-    return `/b/${code}?new=1`;
+    return { code, next: `/b/${code}?new=1`, needsPayment };
   }
   try {
-    return await checkoutUrl(b);
+    return { code, next: await checkoutUrl(b), needsPayment };
   } catch (err) {
     console.error("[payments] checkout failed", err);
     await markCancelled(b.id); // don't hold a slot nobody can pay for
@@ -98,6 +104,14 @@ export async function customerCancel(code: string): Promise<boolean> {
   return true;
 }
 
+/** Move a confirmed booking to another time with the same person, and email the new time. */
+export async function reschedule(b: Booking, day: string, start: number) {
+  await moveBooking(b.id, day, start);
+  const fresh = (await getBookingById(b.id))!;
+  await sendBookingEmail("rescheduled", fresh);
+  if (minutesUntil(fresh.day, fresh.start_min, nowIn(BUSINESS.timeZone)) <= REMINDER_WINDOW) await markReminded(fresh.id);
+}
+
 /** Staff status changes; cancellations go through cancelBooking. */
 export async function staffSetStatus(id: number, status: Booking["status"]): Promise<boolean> {
   const b = await getBookingById(id);
@@ -111,9 +125,10 @@ export async function staffSetStatus(id: number, status: Booking["status"]): Pro
   return setBookingStatus(id, status);
 }
 
-/** Periodic chores: release unpaid holds, retry failed refunds, send reminders for the next 24 hours. */
-export async function housekeeping(): Promise<{ released: number; reminders: number }> {
+/** Periodic chores: release unpaid holds, retry failed refunds, send reminders, drop RonyBot chats older than 30 days. */
+export async function housekeeping(): Promise<{ released: number; reminders: number; chatsDeleted: number }> {
   const released = await expireHolds();
+  const chatsDeleted = await pruneBot(30);
   for (const b of await owedRefunds()) await settleRefund(b);
   let reminders = 0;
   for (const b of await dueReminders(REMINDER_WINDOW)) {
@@ -121,5 +136,5 @@ export async function housekeeping(): Promise<{ released: number; reminders: num
     await markReminded(b.id);
     reminders++;
   }
-  return { released: released.length, reminders };
+  return { released: released.length, reminders, chatsDeleted };
 }

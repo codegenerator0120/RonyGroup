@@ -385,7 +385,7 @@ export function BookingFlow({
 
       {/* mobile: the booking so far, always one tap from the next step */}
       {service && (
-        <div className="fixed inset-x-3 bottom-3 z-40 flex animate-rise items-center gap-3 rounded-2xl border border-line bg-surface/90 p-2.5 pl-3 shadow-2xl backdrop-blur-lg lg:hidden">
+        <div data-bookbar className="fixed inset-x-3 bottom-3 z-40 flex animate-rise items-center gap-3 rounded-2xl border border-line bg-surface/90 p-2.5 pl-3 shadow-2xl backdrop-blur-lg lg:hidden">
           {look && <Art seed={service.name} palette={look.palette} image={look.image} className="size-11 shrink-0 rounded-xl" />}
           <span className="min-w-0 flex-1 leading-tight">
             <span className="block truncate text-sm font-medium">{service.name}</span>

@@ -3,7 +3,7 @@ import { requireStaff } from "@/lib/auth";
 import { listOutbox } from "@/lib/data";
 import { RunRemindersButton } from "@/components/run-reminders";
 
-const KIND_LABEL: Record<string, string> = { confirmation: "Confirmation", reminder: "Reminder", cancellation: "Cancellation" };
+const KIND_LABEL: Record<string, string> = { confirmation: "Confirmation", reminder: "Reminder", cancellation: "Cancellation", rescheduled: "New time" };
 const STATUS_STYLE: Record<string, string> = {
   sent: "bg-ok/10 text-ok",
   logged: "bg-ink/5 text-muted",

@@ -7,6 +7,7 @@
 import path from "node:path";
 import { addDays, nowIn, parseTime, weekday } from "./slots";
 import { BUSINESS } from "./business";
+import { seedBot } from "../bot/seed";
 
 export type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
 export type Db = { query: Query; tx: <R>(fn: (q: Query) => Promise<R>) => Promise<R> };
@@ -21,7 +22,8 @@ async function connect(): Promise<Db> {
     return { query: run(sql), tx: (fn) => sql.begin((t) => fn(run(t))) as never };
   }
   const { PGlite } = await import("@electric-sql/pglite");
-  const pg = await PGlite.create(path.join(process.cwd(), ".data"));
+  // PGLITE_DIR lets tests use a throwaway database ("memory://")
+  const pg = await PGlite.create(process.env.PGLITE_DIR || path.join(process.cwd(), ".data"));
   const run = (s: { query: typeof pg.query }): Query =>
     async <T,>(text: string, params: unknown[] = []) => (await s.query<T>(text, params)).rows;
   return { query: run(pg), tx: (fn) => pg.transaction((t) => fn(run(t))) };
@@ -98,6 +100,49 @@ create table if not exists outbox (
   created_at timestamptz not null default now()
 );
 create unique index if not exists outbox_once on outbox (booking_id, kind) where kind in ('confirmation', 'reminder', 'cancellation') and status <> 'failed';
+
+-- RonyBot: the AI receptionist (src/bot)
+create table if not exists settings (
+  key text primary key,
+  value text not null
+);
+create table if not exists bot_chats (
+  id text primary key,
+  started_at timestamptz not null default now(),
+  last_at timestamptz not null default now(),
+  ip_hash text not null default '',
+  outcome text not null default 'question' check (outcome in ('question', 'booked', 'cancelled', 'rescheduled', 'handoff')),
+  booking_code text,
+  cost_micros int not null default 0,
+  user_turns int not null default 0,
+  pending_event text
+);
+create table if not exists bot_messages (
+  id serial primary key,
+  chat_id text not null references bot_chats(id) on delete cascade,
+  role text not null check (role in ('user', 'assistant', 'system')),
+  content jsonb not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists bot_messages_chat on bot_messages (chat_id, id);
+create table if not exists bot_proposals (
+  id text primary key,
+  chat_id text not null references bot_chats(id) on delete cascade,
+  kind text not null check (kind in ('book', 'cancel', 'reschedule')),
+  payload jsonb not null,
+  expires_at timestamptz not null,
+  used_at timestamptz,
+  result text
+);
+create table if not exists inbox (
+  id serial primary key,
+  chat_id text references bot_chats(id) on delete set null,
+  name text not null,
+  contact text not null,
+  message text not null,
+  read_at timestamptz,
+  created_at timestamptz not null default now()
+);
 `;
 
 /** Demo data so a fresh install looks like a real, busy salon. */
@@ -178,6 +223,7 @@ export function db(): Promise<Db> {
     const d = await connect();
     for (const stmt of SCHEMA.split(";").map((s) => s.trim()).filter(Boolean)) await d.query(stmt);
     await seed(d);
+    await seedBot(d);
     return d;
   })().catch((err) => {
     g.__ronybookDb = undefined; // retry on the next request instead of caching the failure

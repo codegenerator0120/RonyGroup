@@ -8,9 +8,10 @@
     "build": "next build --webpack",
     "start": "next start --port 3100",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --no-warnings --test src/lib/*.test.ts"
+    "test": "node --experimental-strip-types --no-warnings --import ./scripts/ts-resolve.mjs --test src/lib/*.test.ts src/bot/*.test.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.23.0",
     "@electric-sql/pglite": "0.6.3",
     "next": "16.5.3",
     "postgres": "4.3.0",

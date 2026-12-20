@@ -6,11 +6,13 @@ import { RonyBookMark } from "@/components/brand";
 import { DemoBar, LumenMark } from "@/components/look";
 import { BUSINESS } from "@/lib/business";
 import { requireStaff } from "@/lib/auth";
+import { unreadInbox } from "@/bot/store";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
 
 export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   await requireStaff();
+  const unread = await unreadInbox();
   return (
     <div className="theme-app min-h-svh">
       <DemoBar where="dashboard" />
@@ -33,7 +35,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
               </span>
             </div>
           </div>
-          <DashNav />
+          <DashNav unread={unread} />
           <div className="mt-auto hidden space-y-1 lg:block">
             <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-white/[0.04] hover:text-ink">
               <span aria-hidden className="w-[18px] text-center">↗</span> Booking site

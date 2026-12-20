@@ -168,6 +168,38 @@ export async function createBooking(b: NewBooking): Promise<{ code: string; need
   });
 }
 
+/** Whether one staff member could take an appointment of `duration` at day/start (optionally ignoring one booking). */
+export async function staffFreeAt(staffId: number, day: string, start: number, duration: number, ignoreId = 0): Promise<boolean> {
+  const { query } = await db();
+  const today = nowIn(BUSINESS.timeZone).day;
+  if (day < today || day > addDays(today, BUSINESS.windowDays - 1)) return false;
+  const d = await staffDay(query, staffId, day, ignoreId);
+  return freeStarts({ ...d, duration, step: BUSINESS.step, notBefore: notBeforeFor(day) }).includes(start);
+}
+
+/**
+ * Move a confirmed booking to a new time with the same person, in one transaction:
+ * the old time is only released once the new one is safely taken.
+ */
+export async function moveBooking(id: number, day: string, start: number): Promise<void> {
+  const { tx } = await db();
+  await tx(async (q) => {
+    const [b] = await q<{ staff_id: number; start_min: number; end_min: number; status: BookingStatus }>(
+      "select staff_id, start_min, end_min, status from bookings where id = $1 for update",
+      [id],
+    );
+    if (!b || b.status !== "confirmed") throw new BookingError("Only confirmed bookings can be moved.");
+    const today = nowIn(BUSINESS.timeZone).day;
+    if (day < today || day > addDays(today, BUSINESS.windowDays - 1)) throw new BookingError("Please pick a date within the booking window.");
+    await q("select id from staff where id = $1 for update", [b.staff_id]);
+    const duration = b.end_min - b.start_min;
+    const d = await staffDay(q, b.staff_id, day, id);
+    if (!freeStarts({ ...d, duration, step: BUSINESS.step, notBefore: notBeforeFor(day) }).includes(start))
+      throw new BookingError("Sorry, that time was just taken. Please choose another slot.");
+    await q("update bookings set day = $2, start_min = $3, end_min = $4, reminded_at = null where id = $1", [id, day, start, start + duration]);
+  });
+}
+
 const BOOKING_SELECT = `
   select b.id, b.code, b.day::text as day, b.start_min, b.end_min, b.status, b.customer_name, b.customer_email,
          b.customer_phone, b.note, b.price_cents, b.deposit_cents, b.paid_cents, b.refunded_cents, b.payment_ref,

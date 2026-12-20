@@ -171,6 +171,13 @@ html {
 .ticket-notch::before { left: -12px; }
 .ticket-notch::after { right: -12px; }
 
+/* RonyBot's bubble sits above the booking flow's mobile bar when that bar is showing */
+@media (max-width: 1023px) {
+  body:has([data-bookbar]) .chat-bubble {
+    bottom: 6rem;
+  }
+}
+
 /* thin, quiet scrollbars for horizontal strips */
 .scroll-thin {
   scrollbar-width: thin;

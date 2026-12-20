@@ -9,7 +9,8 @@ import { dayLong } from "./format";
 import { appUrl } from "./payments";
 import { fmtTime12 } from "./slots";
 
-export type EmailKind = "confirmation" | "reminder" | "cancellation";
+/** "rescheduled" can go out more than once (a booking can be moved again); the others once per booking. */
+export type EmailKind = "confirmation" | "reminder" | "cancellation" | "rescheduled";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -29,6 +30,11 @@ function render(kind: EmailKind, b: Booking, extra: { refunded?: number; reason?
       subject: `Reminder: ${b.service_name} ${when}`,
       lead: `Hi ${first}, just a friendly reminder about your appointment.`,
       cta: "View your booking",
+    },
+    rescheduled: {
+      subject: `New time: ${b.service_name}, ${when}`,
+      lead: `Hi ${first}, your appointment has been moved. Here are the new details.`,
+      cta: "View or cancel your booking",
     },
     cancellation: {
       subject: `Cancelled: ${b.service_name}, ${when}`,
@@ -71,7 +77,7 @@ ${rows.map(([k, v]) => `<tr><td style="padding:6px 0;color:#6b6e78">${esc(k)}</t
 
 /** Send (or log) one email for a booking. Safe to call repeatedly: each kind goes out once. */
 export async function sendBookingEmail(kind: EmailKind, b: Booking, extra: { refunded?: number; reason?: string } = {}) {
-  if (await alreadyEmailed(b.id, kind)) return;
+  if (kind !== "rescheduled" && (await alreadyEmailed(b.id, kind))) return;
   const { subject, html, text } = render(kind, b, extra);
   const key = process.env.RESEND_API_KEY;
   let status: "sent" | "logged" | "failed" = "logged";

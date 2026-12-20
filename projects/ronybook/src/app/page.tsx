@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
+import { botConfigured } from "@/bot/agent";
+import { getSettings } from "@/bot/store";
 import { BookingFlow } from "@/components/booking-flow";
+import { ChatWidget } from "@/components/chat-widget";
 import { PoweredBy } from "@/components/brand";
 import { LightField } from "@/components/light-field";
 import { Art, DemoBar, LumenMark, Portrait } from "@/components/look";
@@ -30,7 +33,7 @@ function workDays(days: number[]) {
 export default async function Home({ searchParams }: PageProps<"/">) {
   await connection(); // live data on every request
   const sp = await searchParams;
-  const [services, staff] = await Promise.all([listServices({ activeOnly: true }), listStaff({ activeOnly: true })]);
+  const [services, staff, bot] = await Promise.all([listServices({ activeOnly: true }), listStaff({ activeOnly: true }), getSettings()]);
   const now = nowIn(BUSINESS.timeZone);
 
   // opening hours = the union of everyone's shifts, per weekday
@@ -284,6 +287,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <PoweredBy />
         </div>
       </footer>
+      <ChatWidget available={bot.enabled && botConfigured()} greeting={bot.greeting} />
     </div>
   );
 }

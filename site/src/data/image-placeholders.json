@@ -19,10 +19,20 @@
     "height": 1000,
     "blurDataURL": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAAAQAgCdASoQAAoAA4BaJaACdAEPAoX8NNxgAP73xg3M9lFS1qZsJ+MXGBnZwtf9iHK4FBbNmcsl/rZsH1W64AAA"
   },
+  "/images/projects/ronybook-screen.png": {
+    "width": 1600,
+    "height": 1000,
+    "blurDataURL": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADwAQCdASoQAAoAA4BaJZwC7AEPArvoceAA/vXaw26cDiNr+LWMNxxXZNuoc9SajFytgAAA"
+  },
   "/images/projects/ronybook.png": {
     "width": 1600,
     "height": 1000,
     "blurDataURL": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoQAAoAA4BaJbACdAEPewHLuaAA/vbg234Q20DS7xOTN6c+Qhfq/ZEI1+6CeZi0GW7HNvAWg5Q4AA=="
+  },
+  "/images/projects/ronybot-chat.png": {
+    "width": 1600,
+    "height": 1000,
+    "blurDataURL": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAABQAQCdASoQAAoAA4BaJZwABe9AAP7xXwMdSQ8teu407cu0P/yyuMbHkUhBXgp2/k+AAA=="
   },
   "/images/projects/ronybot.png": {
     "width": 1600,

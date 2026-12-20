@@ -10,7 +10,7 @@ import { Avatar, DivisionTag, LogoMark, SectionHeading } from "@/components/ui";
 
 type Filter = "all" | DivisionId;
 
-/** Project cover: GPT concept art when available, otherwise code-drawn placeholder art per division. */
+/** Project cover: a real screenshot or concept art when available, otherwise code-drawn placeholder art per division. */
 function ProjectArt({ project }: { project: Project }) {
   const c = DIVISION_COLOR[project.division];
   if (project.image)

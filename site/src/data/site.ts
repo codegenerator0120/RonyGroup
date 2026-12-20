@@ -35,8 +35,9 @@ export type Project = {
   description: string;
   tech: string[];
   contributors: string[]; // member ids
-  status: "Live" | "In progress" | "Coming soon";
-  /** Concept illustration (GPT), not a real product screenshot. Replace with a real capture when it ships. */
+  /** "Ready to launch": built and tested, not deployed yet. */
+  status: "Live" | "Ready to launch" | "In progress" | "Coming soon";
+  /** Cover: a real screenshot once the project is built, GPT concept art until then. */
   image?: string;
   imageAlt?: string;
   demo?: string;
@@ -182,25 +183,26 @@ export const projects: Project[] = [
     name: "RonyBook",
     division: "studio",
     tagline: "Appointment booking for salons & clinics",
-    description: "Online booking, a staff calendar, automatic reminders, and payments in one simple app.",
-    tech: ["Next.js", "PostgreSQL", "Stripe"],
+    description: "Online booking with deposits, automatic refunds and email reminders, plus an owner dashboard with the day's calendar, stats, services and team.",
+    tech: ["Next.js", "PostgreSQL", "Stripe", "Resend"],
     contributors: ["alex", "mina", "yuna"],
-    image: "/images/projects/ronybook.png",
-    imageAlt: "Concept illustration of RonyBook: a laptop showing an appointment-booking calendar",
-    status: "In progress",
+    image: "/images/projects/ronybook-screen.png",
+    imageAlt: "Screenshot of RonyBook: the booking page of Lumen Studio, a demo salon, with live next openings",
+    status: "Ready to launch",
     github: "https://github.com/codegenerator0120/RonyGroup/tree/main/projects/ronybook",
   },
   {
     id: "ronybot",
     name: "RonyBot",
     division: "ai",
-    tagline: "An AI assistant that books real appointments",
-    description: "Answers customer questions from a business's own FAQ and books appointments directly inside RonyBook.",
-    tech: ["Python", "Claude API", "RAG"],
+    tagline: "An AI receptionist that books real appointments",
+    description: "Customers ask in their own words. RonyBot finds real open times and books, moves or cancels inside RonyBook, but only after the customer taps Confirm.",
+    tech: ["Claude API", "Tool use", "Next.js", "TypeScript"],
     contributors: ["daniel", "sara", "alex"],
-    image: "/images/projects/ronybot.png",
-    imageAlt: "Concept illustration of RonyBot: a phone with an AI chat that confirms a booking",
-    status: "In progress",
+    image: "/images/projects/ronybot-chat.png",
+    imageAlt: "Screenshot of RonyBot: a chat on the demo salon's booking page showing a booking card with a Confirm button",
+    status: "Ready to launch",
+    github: "https://github.com/codegenerator0120/RonyGroup/tree/main/projects/ronybook/src/bot",
   },
   {
     id: "pixelpact",

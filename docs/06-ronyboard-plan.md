@@ -1,6 +1,6 @@
 # RonyBoard: build plan
 
-**Division:** Rony Studio · **Status:** building · **Folder:** `projects/ronyboard` (port 3200)
+**Division:** Rony Studio · **Status:** v1 built (2026-12-20) · **Folder:** `projects/ronyboard` (port 3200)
 
 ## What it is
 
@@ -64,3 +64,12 @@ data, charts and business numbers, done properly.
 ## Not in v1
 
 Multiple shops, staff accounts, supplier purchase orders, card terminals or online-store sync.
+
+## Build notes (v1)
+
+- Built as planned. 18 unit/database tests and a 29-step browser test pass (sale → Overview/Sales/CSV,
+  receive stock, bad input, ranges, table views, keyboard read-outs, phone layout, demo reset).
+- The demo shop keeps trading: each visit fills in orders since the last one (deterministic per day),
+  so "Today" is always live. `RONYBOARD_DEMO_TRADING=off` stops it.
+- Busiest hours always use full days (at least 7), so a half-finished today doesn't drag its weekday down.
+- Seeding 26 weeks (~23k orders) takes about 10 s on the first start.

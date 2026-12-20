@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/*
+ * RonyBoard: a light, calm product UI. One accent, hairlines, no gradients.
+ * Chart colours follow our data-viz rules (validated for colour-blind readers):
+ * one blue per single series, a fixed categorical order, a one-hue sequential ramp,
+ * and reserved status colours that always come with an icon and a word.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-sunken: #f2f3f5;
+  --color-ink: #191919;
+  --color-muted: #666666;
+  --color-faint: #8a8a8a;
+  --color-line: #e7e7e7;
+  --color-line-strong: #d4d4d4;
+  --color-accent: #2370cd;
+  --color-accent-ink: #1757ac;
+  --color-accent-soft: #eaf2fc;
+
+  /* charts */
+  --color-series: #257de0;
+  --color-series-active: #1757ac;
+  --color-grid: #e7e7e7;
+  --color-axis: #c2c2c2;
+  --color-cat-coffee: #257de0;
+  --color-cat-tea: #f47230;
+  --color-cat-food: #00b894;
+  --color-cat-retail: #f2a600;
+
+  /* status: icon colour / text colour */
+  --color-good: #0aac23;
+  --color-good-ink: #006c10;
+  --color-warn: #fbb315;
+  --color-warn-ink: #8a5a00;
+  --color-bad: #dc3c3d;
+  --color-bad-ink: #b42318;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade: fade 0.35s var(--ease-out-soft) both;
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+html {
+  background: var(--color-page);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: #cce3fd; }
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-surface;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-ink disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .field {
+    @apply w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20;
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-medium text-ink;
+  }
+  .th {
+    @apply whitespace-nowrap px-4 py-2.5 text-left text-xs font-medium text-muted;
+  }
+  .td {
+    @apply whitespace-nowrap px-4 py-3 text-sm;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

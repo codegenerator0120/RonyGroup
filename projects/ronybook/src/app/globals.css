@@ -9,7 +9,7 @@
  */
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-display: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-grotesk: var(--font-space), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --color-paper: #f7f5f1;
@@ -112,6 +112,12 @@ html {
 }
 
 @layer components {
+  /* salon headings: one upright grotesk, slightly condensed, set tight. No italic, no accent-colour words. */
+  .theme-salon .font-display {
+    font-weight: 600;
+    font-stretch: 92%;
+    letter-spacing: -0.008em;
+  }
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-on-ink transition-[background-color,transform,opacity,box-shadow] duration-200 hover:bg-ink/90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
   }

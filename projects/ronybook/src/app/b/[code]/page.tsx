@@ -84,8 +84,8 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
                   <path d="m5 12.5 4.5 4.5L19 7.5" />
                 </svg>
               </span>
-              <h1 className="mt-8 animate-rise font-display text-5xl font-light tracking-tight sm:text-6xl [animation-delay:120ms]">
-                You&apos;re booked<span className="text-brand">,</span> <em className="text-brand">{first}.</em>
+              <h1 className="mt-8 animate-rise font-display text-5xl font-semibold tracking-[-0.022em] [font-stretch:92%] sm:text-6xl [animation-delay:120ms]">
+                You&apos;re booked, {first}.
               </h1>
               <p className="mx-auto mt-4 max-w-md animate-rise text-muted [animation-delay:200ms]">
                 We&apos;re looking forward to seeing you. A confirmation is on its way to <span className="text-ink">{b.customer_email}</span>.
@@ -94,7 +94,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           ) : (
             <>
               <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider ${status.tone}`}>{status.label}</span>
-              <h1 className="mt-5 font-display text-5xl font-light tracking-tight">Your booking</h1>
+              <h1 className="mt-5 font-display text-5xl font-semibold tracking-[-0.022em] [font-stretch:92%]">Your booking</h1>
               {waiting && (
                 <p className="mx-auto mt-4 max-w-md text-muted">
                   {sp.payment === "cancelled" ? "Payment wasn't completed. " : ""}

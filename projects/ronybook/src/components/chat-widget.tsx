@@ -20,7 +20,8 @@ const STARTERS: Chip[] = [
 ];
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-export function ChatWidget({ available, greeting }: { available: boolean; greeting: string }) {
+/** `demo`: a portfolio preview (no DASHBOARD_PASSCODE). Offline, it explains RonyBot instead of hiding it. */
+export function ChatWidget({ available, greeting, demo = false }: { available: boolean; greeting: string; demo?: boolean }) {
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [chatId, setChatId] = useState<string | null>(null);
@@ -194,6 +195,43 @@ export function ChatWidget({ available, greeting }: { available: boolean; greeti
     send(input);
   };
 
+  if (!available && demo)
+    return (
+      <>
+        {!open && (
+          <div className="chat-bubble fixed bottom-5 right-5 z-40">
+            <button ref={bubbleRef} type="button" onClick={() => show(true)} aria-haspopup="dialog" className="flex items-center gap-2.5 rounded-full border border-line bg-surface/90 py-2 pl-2 pr-5 text-sm font-medium text-ink shadow-[0_18px_50px_-12px_rgb(0_0_0/0.8)] backdrop-blur-lg transition-transform hover:-translate-y-0.5">
+              <Orb size={36} />
+              <span className="leading-tight">
+                <span className="block text-left">Ask Lumen</span>
+                <span className="block text-left text-[11px] font-normal text-muted">AI receptionist · offline</span>
+              </span>
+            </button>
+          </div>
+        )}
+        {open && (
+          <section role="dialog" aria-label="About RonyBot" className="fixed inset-x-3 bottom-3 z-50 animate-rise rounded-[28px] border border-line bg-surface/95 p-6 shadow-[0_40px_120px_-20px_rgb(0_0_0/0.9)] backdrop-blur-xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[380px]">
+            <div className="flex items-start gap-3">
+              <Orb size={40} />
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-[17px]">RonyBot is switched off</p>
+                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted"><span className="size-1.5 rounded-full bg-warn" /> Needs a Claude API key on the server</p>
+              </div>
+              <button type="button" onClick={() => show(false)} aria-label="Close" className="grid size-8 place-items-center rounded-full text-muted hover:bg-white/5 hover:text-ink">×</button>
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-muted">
+              When it&apos;s on, customers chat here in their own words. RonyBot finds real open times, then books, moves or cancels.
+              Nothing changes until the customer taps Confirm.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <a href="#book" onClick={() => show(false)} className="btn-brand px-4 py-2 text-xs">Book online instead</a>
+              <a href="/demo" className="btn-ghost px-4 py-2 text-xs">See its owner pages →</a>
+            </div>
+          </section>
+        )}
+      </>
+    );
+
   if (!available)
     return (
       <a href="#book" className="chat-bubble btn-brand fixed bottom-5 right-5 z-40 py-3 pl-4 pr-5 shadow-2xl">
@@ -241,7 +279,7 @@ export function ChatWidget({ available, greeting }: { available: boolean; greeti
             <div aria-hidden className="pointer-events-none absolute inset-0 opacity-70" style={{ background: "radial-gradient(120% 140% at 0% 0%, rgb(232 196 140 / 0.16), transparent 60%)" }} />
             <Orb size={40} live />
             <div className="relative min-w-0 flex-1 leading-tight">
-              <p className="font-display text-lg italic">Lumen assistant</p>
+              <p className="font-display text-[17px] font-semibold tracking-tight">Lumen assistant</p>
               <p className="flex items-center gap-1.5 text-xs text-muted">
                 <span className="size-1.5 rounded-full bg-ok" /> Online · books real times
               </p>

@@ -61,7 +61,7 @@ export function Portrait({ name, color, image, size = 56 }: { name: string; colo
         ) : (
           <>
             <span className="absolute inset-0" style={{ background: `radial-gradient(80% 80% at 30% 20%, ${color}55, transparent 70%)` }} />
-            <span className="relative font-display italic text-ink" style={{ fontSize: size * 0.36 }}>
+            <span className="relative font-display font-semibold text-ink" style={{ fontSize: size * 0.36 }}>
               {initials(name)}
             </span>
           </>
@@ -71,13 +71,13 @@ export function Portrait({ name, color, image, size = 56 }: { name: string; colo
   );
 }
 
-/** Lumen Studio's mark: a ring of light around an italic L. */
+/** Lumen Studio's mark: a ring of light around an L. */
 export function LumenMark({ size = 36 }: { size?: number }) {
   return (
     <span aria-hidden className="relative grid place-items-center" style={{ width: size, height: size }}>
       <span className="absolute inset-0 rounded-full" style={{ background: "conic-gradient(from 120deg, #e8c48c, #f4ede4, #9a6b3f, #e8c48c)" }} />
       <span className="absolute inset-[1.5px] rounded-full bg-paper" />
-      <span className="relative font-display text-lg italic text-brand">L</span>
+      <span className="relative font-display text-base font-bold text-brand">L</span>
     </span>
   );
 }

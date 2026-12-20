@@ -102,12 +102,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               <span className="mr-2 inline-block size-1.5 -translate-y-px animate-pulse-soft rounded-full bg-ok align-middle" />
               {openNow ? `Open now · until ${fmtTime12(today!.to)}` : nextOpenText}
             </p>
-            <h1 className="mt-6 animate-rise font-display text-[clamp(3rem,8vw,6.75rem)] font-light leading-[0.95] tracking-[-0.03em] [animation-delay:80ms]">
-              Your chair
-              <br />
-              is ready <em className="font-normal text-brand">when</em>
-              <br />
-              <em className="font-normal text-brand">you are.</em>
+            <h1 className="mt-6 animate-rise font-display text-[clamp(2.75rem,6vw,5rem)] font-semibold leading-[0.98] tracking-[-0.022em] text-balance [font-stretch:92%] [animation-delay:80ms]">
+              Your chair is ready when you are.
             </h1>
             <p className="mt-8 max-w-md animate-rise text-lg leading-relaxed text-muted [animation-delay:160ms]">
               Cuts, color, beard and skin by a small team that takes its time. Book in under a minute. Real times, confirmed instantly.
@@ -164,8 +160,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6 border-t border-line pt-14">
           <div>
             <p className="eyebrow">Reserve</p>
-            <h2 className="mt-3 font-display text-4xl font-light tracking-tight sm:text-5xl">
-              Book your <em className="text-brand">visit</em>
+            <h2 className="mt-3 font-display text-4xl font-semibold tracking-[-0.015em] [font-stretch:92%] sm:text-5xl">
+              Book your visit
             </h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-muted">
@@ -190,8 +186,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <section id="team" className="scroll-mt-4 border-t border-line bg-surface/40">
         <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
           <p className="eyebrow">The team</p>
-          <h2 className="mt-3 max-w-2xl font-display text-4xl font-light tracking-tight sm:text-5xl">
-            Three people. <em className="text-brand">All</em> of their attention.
+          <h2 className="mt-3 max-w-2xl font-display text-4xl font-semibold tracking-[-0.015em] [font-stretch:92%] sm:text-5xl">
+            Three people. All of their attention.
           </h2>
           <div className="mt-14 grid gap-5 md:grid-cols-3">
             {staff.map((p) => {
@@ -226,8 +222,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <section id="visit" className="mx-auto grid max-w-7xl scroll-mt-4 gap-10 px-5 py-24 sm:px-8 lg:grid-cols-2">
         <div>
           <p className="eyebrow">Visit</p>
-          <h2 className="mt-3 font-display text-4xl font-light tracking-tight sm:text-5xl">
-            Find us on <em className="text-brand">Market Street</em>
+          <h2 className="mt-3 font-display text-4xl font-semibold tracking-[-0.015em] [font-stretch:92%] sm:text-5xl">
+            Find us on Market Street
           </h2>
           <p className="mt-5 max-w-md leading-relaxed text-muted">
             {BUSINESS.address}. Two minutes from the station, with street parking after 6 PM. Call us on{" "}
@@ -287,7 +283,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <PoweredBy />
         </div>
       </footer>
-      <ChatWidget available={bot.enabled && botConfigured()} greeting={bot.greeting} />
+      <ChatWidget available={bot.enabled && botConfigured()} greeting={bot.greeting} demo={!process.env.DASHBOARD_PASSCODE} />
     </div>
   );
 }

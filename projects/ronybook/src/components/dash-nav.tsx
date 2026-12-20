@@ -23,11 +23,11 @@ const LINKS = [
   { href: "/dashboard/bot/settings", label: "Bot settings", icon: "bot" },
 ] as const;
 
-export function DashNav({ unread = 0 }: { unread?: number }) {
+export function DashNav({ unread = 0, bot = false }: { unread?: number; bot?: boolean }) {
   const path = usePathname();
   return (
     <nav aria-label="Dashboard" className="scroll-thin -mx-1 flex gap-1 overflow-x-auto px-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
-      {LINKS.map((l) => {
+      {LINKS.filter((l) => bot || !l.href.startsWith("/dashboard/bot") && l.href !== "/dashboard/inbox").map((l) => {
         const on = path === l.href;
         return [
           "group" in l && (

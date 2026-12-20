@@ -7,6 +7,7 @@ import { DemoBar, LumenMark } from "@/components/look";
 import { BUSINESS } from "@/lib/business";
 import { requireStaff } from "@/lib/auth";
 import { unreadInbox } from "@/bot/store";
+import { botConfigured } from "@/bot/agent";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
 
@@ -35,7 +36,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
               </span>
             </div>
           </div>
-          <DashNav unread={unread} />
+          <DashNav unread={unread} bot={botConfigured()} />
           <div className="mt-auto hidden space-y-1 lg:block">
             <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-white/[0.04] hover:text-ink">
               <span aria-hidden className="w-[18px] text-center">↗</span> Booking site

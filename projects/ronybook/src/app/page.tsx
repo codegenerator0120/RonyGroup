@@ -283,7 +283,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <PoweredBy />
         </div>
       </footer>
-      <ChatWidget available={bot.enabled && botConfigured()} greeting={bot.greeting} demo={!process.env.DASHBOARD_PASSCODE} />
+      {/* RonyBot is shelved for now: it only appears once a Claude API key is set and the bot is on */}
+      {bot.enabled && botConfigured() && <ChatWidget available greeting={bot.greeting} />}
     </div>
   );
 }

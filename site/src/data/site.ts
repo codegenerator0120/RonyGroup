@@ -201,7 +201,7 @@ export const projects: Project[] = [
     contributors: ["daniel", "sara", "alex"],
     image: "/images/projects/ronybot-chat.png",
     imageAlt: "Screenshot of RonyBot: a chat on the demo salon's booking page showing a booking card with a Confirm button",
-    status: "Ready to launch",
+    status: "In progress",
     github: "https://github.com/codegenerator0120/RonyGroup/tree/main/projects/ronybook/src/bot",
   },
   {

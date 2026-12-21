@@ -13,11 +13,16 @@ export default async function LoginPage() {
   if (isDemo() || (await isOwner())) redirect("/");
   return (
     <main className="grid min-h-svh place-items-center px-5">
-      <div className="card w-full max-w-sm p-7">
-        <Mark size={32} />
-        <h1 className="mt-5 text-xl font-semibold tracking-[-0.01em]">Sign in to RonyBoard</h1>
-        <p className="mt-1 text-sm text-muted">{SHOP.name}</p>
-        <LoginForm />
+      <div className="w-full max-w-sm">
+        <div className="flex items-center gap-2.5">
+          <Mark size={28} />
+          <span className="font-display text-[20px] font-semibold tracking-[-0.025em]">RonyBoard</span>
+        </div>
+        <div className="sheet mt-6 p-7">
+          <h1 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.025em]">Good to see you.</h1>
+          <p className="mt-1 text-sm text-muted">Sign in to {SHOP.name}.</p>
+          <LoginForm />
+        </div>
       </div>
     </main>
   );

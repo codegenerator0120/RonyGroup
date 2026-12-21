@@ -4,7 +4,7 @@ process.env.PGLITE_DIR = "memory://";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { db } from "./db";
-import { countStock, orderById, ordersPage, overview, productTable, receiveStock, recordSale, SaleError } from "./data";
+import { countStock, orderById, ordersPage, overview, pace, productTable, receiveStock, recordSale, SaleError } from "./data";
 import { localNow, windows } from "./metrics";
 
 const product = async (sku: string) => (await productTable(await db())).find((p) => p.sku === sku)!;
@@ -79,4 +79,19 @@ test("overview totals equal the sum of the orders", async () => {
     assert.equal(o.series.reduce((s, p) => s + p.revenue, 0), o.cur.revenue, `${range} series`);
     assert.equal(o.categories.reduce((s, c) => s + c.revenue, 0), o.cur.revenue, `${range} categories`);
   }
+});
+
+test("pace: today's line ends at today's takings, and the usual day is the average of four", async () => {
+  const d = await db();
+  const now = { day: localNow().day, minute: 14 * 60 + 7 }; // mid-afternoon, off the 15-minute grid
+  const p = await pace(d, now);
+  const [t] = await d.query<{ r: number; n: number }>(`select coalesce(sum(total_cents), 0)::float8 as r, count(*)::int as n from orders where day = $1::date and minute <= $2`, [now.day, now.minute]);
+  assert.equal(p.today.revenue, t.r);
+  assert.equal(p.today.orders, t.n);
+  const shown = p.points.filter((x) => x.today !== null);
+  assert.equal(shown.at(-1)!.minute, now.minute, "today's line ends exactly at now");
+  assert.equal(shown.at(-1)!.today, t.r);
+  assert.ok(p.points.every((x, i) => i === 0 || (x.usual >= p.points[i - 1].usual && x.minute > p.points[i - 1].minute)), "cumulative and in order");
+  assert.ok(Math.abs(p.points.at(-1)!.usual - p.usualDay) < 1e-6, "usual line ends at the usual day's total");
+  assert.ok(p.usualNow.revenue > 0 && p.usualNow.revenue < p.usualDay);
 });

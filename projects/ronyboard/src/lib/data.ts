@@ -1,5 +1,5 @@
 /** Every read and write the pages use. Server only. */
-import { CATEGORIES, type Category } from "./demo";
+import { CATEGORIES, HOURS, type Category } from "./demo";
 import { intArr, type Db } from "./db";
 import {
   addDays,
@@ -56,13 +56,10 @@ export async function overview(d: Db, range: RangeId, now: LocalTime = localNow(
       return { key: String(h), label: String(h), revenue: r?.revenue ?? 0, orders: r?.orders ?? 0 };
     });
   } else {
-    const rows = await d.query<{ day: string; revenue: number; orders: number }>(
-      `select o.day::text as day, sum(total_cents)::float8 as revenue, count(*)::int as orders from orders o where ${inWindow(1)} group by 1`,
-      wp(current),
-    );
-    const by = new Map(rows.map((r) => [r.day, r]));
-    series = daysOf(current).map((day) => ({ key: day, label: day, revenue: by.get(day)?.revenue ?? 0, orders: by.get(day)?.orders ?? 0 }));
+    series = await daily(d, current);
   }
+  // The daily strip always shows at least four weeks, so "today" still has a backdrop.
+  const days = range === "today" ? await daily(d, { start: addDays(now.day, -27), end: now.day, endMin: now.minute }) : series;
 
   const top = await d.query<ProductRow>(
     `select p.id, p.name, p.category, sum(i.qty)::int as units, sum(i.qty * i.price_cents)::float8 as revenue
@@ -102,12 +99,91 @@ export async function overview(d: Db, range: RangeId, now: LocalTime = localNow(
     cur,
     prev,
     series,
+    days,
     top,
     categories,
     heat,
     heatDays: daysBetween(heatWindow.start, heatWindow.end) + 1,
     reorder,
   };
+}
+
+async function daily(d: Db, w: Window): Promise<Point[]> {
+  const rows = await d.query<{ day: string; revenue: number; orders: number }>(
+    `select o.day::text as day, sum(total_cents)::float8 as revenue, count(*)::int as orders from orders o where ${inWindow(1)} group by 1`,
+    wp(w),
+  );
+  const by = new Map(rows.map((r) => [r.day, r]));
+  return daysOf(w).map((day) => ({ key: day, label: day, revenue: by.get(day)?.revenue ?? 0, orders: by.get(day)?.orders ?? 0 }));
+}
+
+/* ---------- pace: today's running total against a usual day like it ---------- */
+
+export type PacePoint = { minute: number; today: number | null; usual: number };
+export type Pace = {
+  open: number;
+  close: number;
+  now: number;
+  points: PacePoint[];
+  today: { revenue: number; orders: number };
+  usualNow: { revenue: number; orders: number };
+  usualDay: number;
+  weeks: number;
+};
+
+/**
+ * Cumulative revenue through the day in 15-minute steps, for today and for the average of
+ * the same weekday over the last four weeks ("a usual Tuesday"). A café's Saturday is not its Monday,
+ * so pace against the same weekday is the honest comparison.
+ */
+export async function pace(d: Db, now: LocalTime = localNow(), weeks = 4): Promise<Pace> {
+  const { open, close } = HOURS(now.day);
+  const past = Array.from({ length: weeks }, (_, k) => addDays(now.day, -7 * (k + 1)));
+  const rows = await d.query<{ day: string; b: number; revenue: number; orders: number }>(
+    `select o.day::text as day, (o.minute / 15)::int as b, sum(total_cents)::float8 as revenue, count(*)::int as orders
+     from orders o
+     where (o.day = any($1::date[])) or (o.day = $2::date and o.minute <= $3)
+     group by 1, 2`,
+    [`{${past.join(",")}}`, now.day, now.minute],
+  );
+  const usualBins = new Map<number, number>();
+  const todayBins = new Map<number, number>();
+  let usualNowRev = 0;
+  let usualNowOrders = 0;
+  let usualDay = 0;
+  const today = { revenue: 0, orders: 0 };
+  for (const r of rows) {
+    if (r.day === now.day) {
+      todayBins.set(r.b, (todayBins.get(r.b) ?? 0) + r.revenue);
+      today.revenue += r.revenue;
+      today.orders += r.orders;
+    } else {
+      usualBins.set(r.b, (usualBins.get(r.b) ?? 0) + r.revenue / weeks);
+      usualDay += r.revenue / weeks;
+    }
+  }
+  // "Usual by now" needs minute precision, not 15-minute bins.
+  const [u] = await d.query<{ revenue: number; orders: number }>(
+    `select coalesce(sum(total_cents), 0)::float8 as revenue, count(*)::int as orders from orders o where o.day = any($1::date[]) and o.minute <= $2`,
+    [`{${past.join(",")}}`, now.minute],
+  );
+  usualNowRev = u.revenue / weeks;
+  usualNowOrders = u.orders / weeks;
+
+  const points: PacePoint[] = [];
+  let tu = 0;
+  let tt = 0;
+  for (let m = open; m <= close; m += 15) {
+    points.push({ minute: m, today: m <= now.minute ? tt : null, usual: tu });
+    tu += usualBins.get(m / 15) ?? 0;
+    tt += todayBins.get(m / 15) ?? 0;
+  }
+  // The live end of today's line sits exactly at "now".
+  if (now.minute > open && now.minute < close && now.minute % 15 !== 0) {
+    const i = points.findIndex((p) => p.minute > now.minute);
+    points.splice(i, 0, { minute: now.minute, today: today.revenue, usual: points[i - 1].usual + (usualBins.get(Math.floor(now.minute / 15)) ?? 0) * ((now.minute % 15) / 15) });
+  }
+  return { open, close, now: now.minute, points, today, usualNow: { revenue: usualNowRev, orders: usualNowOrders }, usualDay, weeks };
 }
 
 /* ---------- products ---------- */

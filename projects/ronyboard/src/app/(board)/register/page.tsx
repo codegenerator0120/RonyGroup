@@ -13,7 +13,7 @@ export default async function RegisterPage() {
     .map((p) => ({ id: p.id, name: p.name, category: p.category, price: p.price_cents, track: p.track_stock, stock: p.stock }));
   return (
     <>
-      <PageHeader title="Register" sub="Ring up a sale. It lowers stock and shows on the Overview at once." />
+      <PageHeader title="New sale" sub="Every sale lowers stock and lands on the Overview the moment you charge it." />
       <Register items={items} />
     </>
   );

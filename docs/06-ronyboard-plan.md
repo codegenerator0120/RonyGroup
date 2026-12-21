@@ -73,3 +73,16 @@ Multiple shops, staff accounts, supplier purchase orders, card terminals or onli
   so "Today" is always live. `RONYBOARD_DEMO_TRADING=off` stops it.
 - Busiest hours always use full days (at least 7), so a half-finished today doesn't drag its weekday down.
 - Seeding 26 weeks (~23k orders) takes about 10 s on the first start.
+
+## Redesign: "Harbor Ledger" (2026-12-21)
+
+v1 looked like a stock dashboard template (Inter, blue accent, equal white cards, KPI tiles). We studied how good shop and analytics products lay out a day's numbers and rebuilt the look around one idea: a paper ledger you can read in five seconds.
+
+- **Paper, not cards.** Warm paper (#F3EEE6), ink type, hairline rules between sections, an asymmetric 8/4 split. Raised surfaces only for the ticket, the receipt and the order summary.
+- **One accent, one alarm.** Harbor teal (#0E4F55) for data and actions. Buoy orange (#E0592A) means only "now / today / needs you".
+- **Type.** Bricolage Grotesque for headlines and big numbers, Geist for UI, Geist Mono for times, order numbers and receipts. Tabular figures everywhere.
+- **Overview tells a story.** A headline sentence ("Monday so far: $996 from 102 orders."), then how that compares with a usual same weekday (the average of the last four), four supporting figures with what they were, a **pace line** (running total today against a usual day, orange "now" marker), "Needs you" (reorders with days left), the last four weeks with today hatched, what's selling, category share as one stacked bar, and busiest hours with the peak called out.
+- **Register.** Category rail, type anywhere to find an item (Enter adds it), a paper ticket with a 64px Charge button, and a printed receipt with the order number when it's done.
+- **⌘K / Ctrl+K** jumps to any page, range, action or product.
+- Colours validated for colour-blind readers: categories coffee #0083A0, tea #D2602C, food #7B5CC4, retail #B07F00 (in that order); heatmap is a one-hue teal ramp.
+- New data: `pace()` in `src/lib/data.ts` (15-minute cumulative revenue, today against the same weekday over four weeks), with a test.

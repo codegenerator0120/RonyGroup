@@ -32,7 +32,7 @@ Settings live in `.env.local` (see `.env.example`). Without `DASHBOARD_PASSCODE`
 
 ## How it works
 
-- **Next.js 16 + React 19**, server components and server actions. Tailwind 4. Inter only.
+- **Next.js 16 + React 19**, server components and server actions. Tailwind 4. Bricolage Grotesque (display), Geist (UI), Geist Mono (times, order numbers, receipts).
 - **Postgres**: PGlite (embedded) locally, any Postgres in production via `DATABASE_URL`.
 - Tables: `products`, `orders`, `order_items`, `stock_moves`. Stock is never edited without a matching
   move, so the number on the shelf can always be explained. `stock >= 0` is a database rule.

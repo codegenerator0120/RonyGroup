@@ -25,11 +25,11 @@ export function ReceiveForm({ id, suggest }: { id: number; suggest: number }) {
   const [state, action, pending] = useActionState(receiveAction, null);
   const ref = useResetOnOk(state);
   return (
-    <form ref={ref} action={action} className="card p-5">
-      <h2 className="text-[15px] font-semibold">Receive a delivery</h2>
+    <form ref={ref} action={action} id="receive" className="scroll-mt-24 border-t border-line pt-6">
+      <h2 className="h-section">Receive a delivery</h2>
       <p className="mt-0.5 text-[13px] text-muted">Adds to the stock and records it.</p>
       <input type="hidden" name="id" value={id} />
-      <div className="mt-4 grid grid-cols-[110px_minmax(0,1fr)] gap-3">
+      <div className="mt-4 grid grid-cols-[120px_minmax(0,1fr)] gap-3">
         <div>
           <label htmlFor="qty" className="label">Quantity</label>
           <input id="qty" name="qty" type="number" min={1} max={9999} required inputMode="numeric" placeholder={suggest ? String(suggest) : "12"} className="field tabular-nums" />
@@ -49,11 +49,11 @@ export function CountForm({ id, stock }: { id: number; stock: number }) {
   const [state, action, pending] = useActionState(countAction, null);
   const ref = useResetOnOk(state);
   return (
-    <form ref={ref} action={action} className="card p-5">
-      <h2 className="text-[15px] font-semibold">Stock count</h2>
+    <form ref={ref} action={action} className="border-t border-line pt-6">
+      <h2 className="h-section">Stock count</h2>
       <p className="mt-0.5 text-[13px] text-muted">Set what's really on the shelf. The difference is recorded.</p>
       <input type="hidden" name="id" value={id} />
-      <div className="mt-4 grid grid-cols-[110px_minmax(0,1fr)] gap-3">
+      <div className="mt-4 grid grid-cols-[120px_minmax(0,1fr)] gap-3">
         <div>
           <label htmlFor="count" className="label">On shelf</label>
           <input id="count" name="count" type="number" min={0} max={99999} required inputMode="numeric" placeholder={String(stock)} className="field tabular-nums" />
@@ -76,8 +76,8 @@ export function ProductForm({ initial }: { initial?: ProductValues }) {
   const [state, action, pending] = useActionState(isNew ? createProductAction : saveProductAction, null);
   const [track, setTrack] = useState(initial?.track_stock ?? false);
   return (
-    <form action={action} className="card p-5">
-      <h2 className="text-[15px] font-semibold">{isNew ? "Product details" : "Edit details"}</h2>
+    <form action={action} className="border-t border-line pt-6">
+      <h2 className="h-section">{isNew ? "Product details" : "Edit details"}</h2>
       {!isNew && <input type="hidden" name="id" value={initial!.id} />}
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
@@ -109,7 +109,7 @@ export function ProductForm({ initial }: { initial?: ProductValues }) {
           </div>
         </div>
         <label className="flex items-start gap-2.5 text-sm sm:col-span-2">
-          <input type="checkbox" name="track_stock" checked={track} onChange={(e) => setTrack(e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-accent)]" />
+          <input type="checkbox" name="track_stock" checked={track} onChange={(e) => setTrack(e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-accent)] rounded-[2px]" />
           <span>
             <span className="font-medium">Track stock</span>
             <span className="block text-[13px] text-muted">For things on a shelf (beans, gear). Drinks made to order don't need it.</span>
@@ -132,7 +132,7 @@ export function ProductForm({ initial }: { initial?: ProductValues }) {
         )}
         {!isNew && (
           <label className="flex items-start gap-2.5 text-sm sm:col-span-2">
-            <input type="checkbox" name="active" defaultChecked={initial!.active} className="mt-0.5 size-4 accent-[var(--color-accent)]" />
+            <input type="checkbox" name="active" defaultChecked={initial!.active} className="mt-0.5 size-4 accent-[var(--color-accent)] rounded-[2px]" />
             <span>
               <span className="font-medium">On sale</span>
               <span className="block text-[13px] text-muted">Untick to hide it from the Register. Its history stays.</span>

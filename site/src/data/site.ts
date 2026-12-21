@@ -246,12 +246,13 @@ export const projects: Project[] = [
     name: "Huddle",
     division: "originals",
     tagline: "A tiny async stand-up app for remote teams",
-    description: "Share what you did, what's next, and what's blocking you, in 30 seconds a day.",
-    tech: ["React Native", "Expo", "Node.js"],
+    description: "Skip the stand-up meeting. Everyone posts done, doing and blocked in 30 seconds when their morning starts; teammates read it in their own time zone, react, and pick up blockers. Installable as an app.",
+    tech: ["Next.js", "PWA", "PostgreSQL", "TypeScript"],
     contributors: ["leo", "mina", "yuna"],
-    image: "/images/projects/huddle.png",
-    imageAlt: "Concept illustration of Huddle: two phones showing a team check-in app",
-    status: "Coming soon",
+    image: "/images/projects/huddle-today.png",
+    imageAlt: "Huddle Today page: team clock across six time zones, a posted check-in with a blocker, and the team's round",
+    status: "Ready to launch",
+    github: "https://github.com/codegenerator0120/RonyGroup/tree/main/projects/huddle",
   },
 ];
 

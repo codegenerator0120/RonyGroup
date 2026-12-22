@@ -50,7 +50,7 @@ export const site = {
   tagline: ["Build.", "Automate.", "Create."],
   intro:
     "We're a team of developers who design, build, and launch software together: web apps for businesses, AI that automates work, and products of our own.",
-  email: "hello@ronygroup.dev", // PLACEHOLDER
+  email: "kevin@ronygroup.dev",
   github: "https://github.com/rony-group", // PLACEHOLDER
   linkedin: "https://www.linkedin.com/company/rony-group", // PLACEHOLDER
   x: "https://x.com/ronygroup", // PLACEHOLDER

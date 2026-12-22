@@ -27,14 +27,9 @@ export default async function WeekPage({ searchParams }: PageProps<"/week">) {
     ...w.shipped.flatMap((s) => [`${s.member.name}`, ...s.items.map((i) => `  • ${i}`), ""]),
   ].join("\n");
 
-  const stats = [
-    { k: "Check-ins", v: `${w.checkins}`, sub: w.possible ? `of ${w.possible} possible` : "none yet" },
-    { k: "Blockers solved", v: `${w.blockersSolved}`, sub: `of ${w.blockersOpened} raised` },
-    { k: "Time to unblock", v: w.medianMs ? duration(w.medianMs) : "—", sub: "median" },
-  ];
 
   return (
-    <>
+    <div className="mx-auto max-w-[920px]">
       <PageTitle title={label} sub={`${dayMD(w.monday)} – ${dayMD(w.friday)}`}>
         <div className="flex items-center gap-2">
           <Link href={`/week?ago=${ago + 1}`} className="btn px-3" aria-label="Previous week">←</Link>
@@ -43,15 +38,21 @@ export default async function WeekPage({ searchParams }: PageProps<"/week">) {
         </div>
       </PageTitle>
 
-      <dl className="grid grid-cols-3 gap-3">
-        {stats.map((s) => (
-          <div key={s.k} className="card p-4">
-            <dt className="text-[13px] text-muted">{s.k}</dt>
-            <dd className="mt-1 text-2xl font-semibold tracking-[-0.02em]">{s.v}</dd>
-            <dd className="text-xs text-faint">{s.sub}</dd>
-          </div>
-        ))}
-      </dl>
+      <p className="text-[17px] leading-relaxed">
+        <strong className="font-semibold tabular-nums">{w.checkins} check-ins</strong>
+        <span className="text-muted">{w.possible ? ` of ${w.possible} possible` : ""}</span>
+        <span className="mx-2 text-faint">·</span>
+        <strong className="font-semibold tabular-nums">
+          {w.blockersSolved} of {w.blockersOpened}
+        </strong>{" "}
+        blockers solved
+        {w.medianMs ? (
+          <>
+            <span className="mx-2 text-faint">·</span>
+            <strong className="font-semibold tabular-nums">{duration(w.medianMs)}</strong> to unblock, median
+          </>
+        ) : null}
+      </p>
 
       <section aria-labelledby="who" className="card mt-4 overflow-x-auto p-4 sm:p-5">
         <h2 id="who" className="mb-3 text-sm font-semibold">Who checked in</h2>
@@ -114,6 +115,6 @@ export default async function WeekPage({ searchParams }: PageProps<"/week">) {
           </div>
         )}
       </section>
-    </>
+    </div>
   );
 }

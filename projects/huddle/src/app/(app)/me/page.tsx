@@ -16,7 +16,7 @@ export default async function MePage() {
   const p = await person(d, v, v.id, now);
   const names = (await visibleMembers(d, v)).map((m) => m.name);
   return (
-    <>
+    <div className="mx-auto max-w-[760px]">
       <header className="mb-6 flex items-center gap-4">
         <Avatar name={v.name} color={v.color} size={64} />
         <div>
@@ -43,6 +43,6 @@ export default async function MePage() {
       <form action={leaveAction} className="mt-10 border-t border-line pt-6">
         <button type="submit" className="text-sm font-medium text-accent-ink hover:underline">{isDemo() ? "Leave the demo and delete my posts" : "Sign out"}</button>
       </form>
-    </>
+    </div>
   );
 }

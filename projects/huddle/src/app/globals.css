@@ -1,25 +1,29 @@
 @import "tailwindcss";
 
 /*
- * Huddle: warm paper, near-black ink, one tomato accent used sparingly.
- * Inter only, no gradients, no glow. Status always pairs an icon with a word.
+ * Huddle, "follow the sun": cool daylight paper, ink, amber for working hours, navy for night.
+ * Red is kept for blockers only. Instrument Sans, no gradients, no glow. Status always pairs an icon with a word.
  */
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
 
-  --color-paper: #f6f3ed;
+  --color-paper: #f4f5f7;
   --color-surface: #ffffff;
-  --color-sunken: #efebe3;
-  --color-ink: #1f1d1a;
-  --color-muted: #66615a;
-  --color-faint: #8f897f;
-  --color-line: #e6e0d5;
-  --color-line-strong: #d6cfc2;
-  --color-accent: #d4432a;
-  --color-accent-ink: #ad3420;
-  --color-accent-soft: #fbe8e2;
-  --color-done: #2e7a4d;
-  --color-done-soft: #e4f1e8;
+  --color-sunken: #eceef2;
+  --color-ink: #10141c;
+  --color-muted: #586070;
+  --color-faint: #8a92a0;
+  --color-line: #e1e4ea;
+  --color-line-strong: #cdd2da;
+  --color-accent: #d23f26;
+  --color-accent-ink: #b0321c;
+  --color-accent-soft: #fde7e1;
+  --color-done: #23784d;
+  --color-done-soft: #e1f2e8;
+  --color-sun: #f2a516;
+  --color-sun-soft: #ffe7b0;
+  --color-night: #1a2138;
+  --color-night-2: #2b3453;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-in: in 0.35s var(--ease-out-soft) both;
@@ -35,22 +39,22 @@ html {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
-::selection { background: #f6cfc4; }
+::selection { background: var(--color-sun-soft); }
 :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 
 @layer components {
-  .card { @apply rounded-2xl border border-line bg-surface; }
+  .card { @apply rounded-xl border border-line bg-surface; }
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-night-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-accent {
     @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-ink disabled:cursor-not-allowed disabled:opacity-50;
   }
   .field {
-    @apply w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-[15px] text-ink placeholder:text-faint focus:border-ink focus:outline-none;
+    @apply w-full rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 text-[15px] text-ink placeholder:text-faint focus:border-ink focus:outline-none;
   }
   .label { @apply mb-1.5 block text-sm font-medium; }
 }

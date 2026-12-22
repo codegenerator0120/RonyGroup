@@ -12,12 +12,16 @@ teammate; what they post is **private to their browser**, so the public demo sta
 
 | Page | What it does |
 |---|---|
-| **Today** | Your check-in (one thing per line, @mention teammates), who hasn't checked in yet and what time it is for them, and the team's round with reactions and replies. |
+| **Today** | One sentence with where the team stands, a sun band showing night, daylight, working hours and check-ins for everyone across 24 hours, your check-in (one thing per line, @mention teammates), who hasn't checked in yet and what time it is for them, and the team's round with reactions and replies. |
 | **Blockers** | Open blockers with their age. "I can help" puts you on it; the owner or helper marks it solved. Time to unblock is tracked. |
 | **Week** | Who checked in each day, everything done, blockers raised and solved, median time to unblock. Copy as text for chat. |
 | **Team / Person** | Everyone's local time and status; a person's usual check-in time, streak and recent posts. |
 
 Installable as an app (web manifest), with a bottom tab bar on phones.
+
+**Look: "Follow the sun".** Light paper background, a navy night colour and an amber sun colour taken from the
+sun band itself. Red is used only for blockers. Navigation is a top bar, not a sidebar. See
+[docs/11-huddle-redesign.md](../../docs/11-huddle-redesign.md).
 
 ## Run it
 
@@ -32,7 +36,7 @@ Settings live in `.env.local` (see `.env.example`).
 
 ## How it works
 
-- **Next.js 16 + React 19**, server components and server actions, Tailwind 4, Inter only.
+- **Next.js 16 + React 19**, server components and server actions, Tailwind 4, Instrument Sans only.
 - **Postgres**: PGlite (embedded) locally, any Postgres in production via `DATABASE_URL`.
 - **Time is a parameter.** The demo team's posts, replies, reactions and blocker help are written ahead
   with their real timestamps; every read only shows what has happened by "now". No background jobs, and

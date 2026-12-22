@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", axes: ["wdth"] });
 
 export const metadata: Metadata = {
   title: { default: "Huddle", template: "%s · Huddle" },
@@ -11,11 +11,11 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Huddle", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#f6f3ed", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#f4f5f7", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={instrument.variable}>
       <body className="min-h-svh font-sans">{children}</body>
     </html>
   );

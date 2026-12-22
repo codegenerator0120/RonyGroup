@@ -12,13 +12,14 @@ export function Avatar({ name, color, size = 36, ring }: { name: string; color: 
   );
 }
 
+/** Huddle's mark: the sun coming up over the horizon, on night navy. */
 export function Mark({ size = 28 }: { size?: number }) {
   return (
     <svg aria-hidden width={size} height={size} viewBox="0 0 64 64">
-      <rect width="64" height="64" rx="16" fill="#1f1d1a" />
-      <circle cx="26" cy="30" r="12" fill="#f6f3ed" />
-      <circle cx="40" cy="34" r="12" fill="#d4432a" />
-      <path d="M34.6 24.7a12 12 0 0 1 3.1 15.8A12 12 0 0 1 31.4 39a12 12 0 0 1 3.2-14.3Z" fill="#ad3420" />
+      <rect width="64" height="64" rx="15" fill="#1a2138" />
+      <path d="M17 41a15 15 0 0 1 30 0Z" fill="#f2a516" />
+      <path d="M12 41h40" stroke="#f4f5f7" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M22 48h20" stroke="#f4f5f7" strokeOpacity="0.45" strokeWidth="3.5" strokeLinecap="round" />
     </svg>
   );
 }

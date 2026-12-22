@@ -16,7 +16,7 @@ export default async function BlockersPage() {
   const waiting = board.open.filter((b) => !b.helper_id).length;
 
   return (
-    <>
+    <div className="mx-auto max-w-[760px]">
       <PageTitle
         title="Blockers"
         sub={
@@ -57,6 +57,6 @@ export default async function BlockersPage() {
           </ul>
         )}
       </section>
-    </>
+    </div>
   );
 }

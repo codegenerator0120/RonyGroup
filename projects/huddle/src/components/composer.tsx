@@ -18,10 +18,10 @@ function Composer({ initial, onDone }: { initial?: Card | null; onDone?: () => v
     if (state?.ok) onDone?.();
   }, [state, onDone]);
   return (
-    <form action={action} className="card p-4 sm:p-5" aria-labelledby="composer-title">
+    <form action={action} className="card overflow-hidden border-t-4 border-t-sun p-4 sm:p-5" aria-labelledby="composer-title">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="composer-title" className="text-[17px] font-semibold tracking-[-0.01em]">{initial ? "Edit your check-in" : "Your check-in"}</h2>
-        <p className="text-xs text-faint">One thing per line · @mention a teammate</p>
+        <h2 id="composer-title" className="text-[17px] font-semibold tracking-[-0.01em]">{initial ? "Edit your check-in" : "Your turn"}</h2>
+        <p className="text-xs text-faint">One per line · @mention</p>
       </div>
       <div className="mt-4 space-y-4">
         {FIELDS.map((f) => (
@@ -46,7 +46,7 @@ function Composer({ initial, onDone }: { initial?: Card | null; onDone?: () => v
         ))}
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending} className="btn-accent px-5">{pending ? "Posting…" : initial ? "Save changes" : "Post check-in"}</button>
+        <button type="submit" disabled={pending} className="btn-primary px-5">{pending ? "Posting…" : initial ? "Save changes" : "Post check-in"}</button>
         {initial && onDone && (
           <button type="button" onClick={onDone} className="btn">Cancel</button>
         )}

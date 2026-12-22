@@ -37,7 +37,7 @@ other visitors never see them, so the public demo stays clean.
 
 Warm and human, but not "AI-made": off-white paper, near-black ink, one accent (tomato red) used sparingly,
 initials avatars in muted colours, Inter only, no gradients or glow. Mobile-first: bottom tab bar on
-phones, sidebar on desktop. Installable (web manifest + icon).
+phones, top bar on desktop (was a sidebar before the redesign, see 11-huddle-redesign.md). Installable (web manifest + icon).
 
 ## Data
 

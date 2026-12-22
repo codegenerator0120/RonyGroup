@@ -21,22 +21,21 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-export function SideNav({ blockers }: { blockers: number }) {
+export function TopNav({ blockers }: { blockers: number }) {
   const path = usePathname();
   return (
-    <nav aria-label="Main" className="space-y-0.5">
-      {LINKS.filter((l) => l.href !== "/people").map((l) => {
+    <nav aria-label="Main" className="flex items-center gap-0.5">
+      {LINKS.map((l) => {
         const on = isOn(path, l.href);
         return (
           <Link
             key={l.href}
             href={l.href}
             aria-current={on ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[15px] font-medium transition-colors ${on ? "bg-surface text-ink shadow-[0_0_0_1px_var(--color-line)]" : "text-muted hover:bg-sunken hover:text-ink"}`}
+            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${on ? "bg-ink text-white" : "text-muted hover:bg-sunken hover:text-ink"}`}
           >
-            <Icon d={l.icon} />
             {l.label}
-            {l.href === "/blockers" && blockers > 0 && <span className="ml-auto rounded-full bg-accent px-1.5 py-px text-[11px] font-semibold tabular-nums text-white">{blockers}<span className="sr-only"> open</span></span>}
+            {l.href === "/blockers" && blockers > 0 && <span className="rounded-full bg-accent px-1.5 py-px text-[11px] font-semibold tabular-nums text-white">{blockers}<span className="sr-only"> open</span></span>}
           </Link>
         );
       })}

@@ -22,7 +22,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
     { k: "Streak", v: `${p.streak}`, sub: p.streak === 1 ? "working day" : "working days" },
   ];
   return (
-    <>
+    <div className="mx-auto max-w-[760px]">
       <header className="mb-6 flex items-center gap-4">
         <Avatar name={p.member.name} color={p.member.color} size={64} />
         <div>
@@ -52,6 +52,6 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
           ))}
         </div>
       )}
-    </>
+    </div>
   );
 }

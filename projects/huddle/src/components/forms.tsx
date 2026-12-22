@@ -47,7 +47,7 @@ export function JoinForm({ needsCode }: { needsCode: boolean }) {
           <input id="code" name="code" required autoComplete="off" className="field" />
         </div>
       )}
-      <button type="submit" disabled={pending} className="btn-accent w-full py-3 text-[15px]">{pending ? "Joining…" : "Join the team"}</button>
+      <button type="submit" disabled={pending} className="btn-primary w-full py-3 text-[15px]">{pending ? "Joining…" : "Join the team"}</button>
       {state?.error && <p role="alert" className="text-sm font-medium text-accent-ink">{state.error}</p>}
     </form>
   );

@@ -14,7 +14,7 @@ export default async function PeoplePage() {
   const t = await today(d, v, now);
   const posted = new Set([...t.round.map((c) => c.member_id), ...(t.mine ? [v.id] : [])]);
   return (
-    <>
+    <div className="mx-auto max-w-[760px]">
       <PageTitle title={TEAM_NAME} sub={`${t.members.length} people shipping ${PROJECT}`} />
       <ul className="card divide-y divide-line">
         {t.members.map((m) => {
@@ -36,6 +36,6 @@ export default async function PeoplePage() {
           );
         })}
       </ul>
-    </>
+    </div>
   );
 }

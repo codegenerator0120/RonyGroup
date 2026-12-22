@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { Archivo, Inter, Space_Grotesk } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { BUSINESS } from "@/lib/business";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// one family: normal width for reading, the condensed end of the width axis for signage
 const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", axes: ["wdth"] });
-const space = Space_Grotesk({ subsets: ["latin"], variable: "--font-space", weight: ["500", "600", "700"] });
 
 export const metadata: Metadata = {
   title: { default: `Book at ${BUSINESS.name}`, template: `%s · ${BUSINESS.name}` },
@@ -14,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${archivo.variable} ${space.variable}`}>
+    <html lang="en" className={archivo.variable}>
       <body className="min-h-svh font-sans">{children}</body>
     </html>
   );

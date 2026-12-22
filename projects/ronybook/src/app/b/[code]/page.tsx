@@ -3,8 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cancelAction, resumePaymentAction } from "@/app/actions";
 import { PoweredBy } from "@/components/brand";
-import { LightField } from "@/components/light-field";
-import { Art, LumenMark, Portrait } from "@/components/look";
+import { LumenMark, Portrait } from "@/components/look";
 import { TEAM_LOOK, serviceLook } from "@/lib/look";
 import { BUSINESS, money } from "@/lib/business";
 import { canCustomerCancel, getBooking } from "@/lib/data";
@@ -60,84 +59,64 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
   if (b.status === "confirmed") rows.push(["Due at the studio", money(b.price_cents - b.paid_cents)]);
   rows.push(["Booking code", <span key="c" className="font-mono tracking-[0.15em]">{b.code}</span>]);
 
+  const lines: [string, React.ReactNode][] = [
+    ["For", b.service_name],
+    ["With", b.staff_name],
+    ["Date", dayLong(b.day)],
+    ["Time", `${fmtTime12(b.start_min)} – ${fmtTime12(b.end_min)}`],
+  ];
+
   return (
-    <div className="theme-salon grain relative isolate min-h-svh overflow-hidden">
-      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[520px]">
-        <LightField className="absolute inset-0" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent to-paper" />
-      </div>
-
-      <div className="mx-auto max-w-2xl px-5 pb-16 pt-8">
-        <Link href="/" className="inline-flex items-center gap-3">
-          <LumenMark />
-          <span className="font-display text-xl">{BUSINESS.name}</span>
-        </Link>
-
-        <div className="mt-14 text-center">
+    <div className="theme-salon min-h-svh">
+      <div className="bg-brand text-on-brand">
+        <div className="mx-auto max-w-3xl px-5 pb-14 pt-6">
+          <Link href="/" className="inline-flex items-center gap-3">
+            <LumenMark inverse />
+            <span className="text-sm font-semibold">{BUSINESS.name}</span>
+          </Link>
           {justBooked ? (
             <>
-              <span aria-hidden className="relative mx-auto grid size-20 animate-pop place-items-center">
-                <span className="absolute inset-0 rounded-full bg-brand/30 blur-xl" />
-                <span className="absolute inset-0 rounded-full" style={{ background: "conic-gradient(from 90deg, #e8c48c, #f4ede4, #9a6b3f, #e8c48c)" }} />
-                <span className="absolute inset-[3px] rounded-full bg-paper" />
-                <svg viewBox="0 0 24 24" className="relative size-9 text-brand" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="m5 12.5 4.5 4.5L19 7.5" />
-                </svg>
-              </span>
-              <h1 className="mt-8 animate-rise font-display text-5xl font-semibold tracking-[-0.022em] [font-stretch:92%] sm:text-6xl [animation-delay:120ms]">
-                You&apos;re booked, {first}.
-              </h1>
-              <p className="mx-auto mt-4 max-w-md animate-rise text-muted [animation-delay:200ms]">
-                We&apos;re looking forward to seeing you. A confirmation is on its way to <span className="text-ink">{b.customer_email}</span>.
+              <h1 className="sign mt-12 animate-rise text-[clamp(3.5rem,13vw,7rem)]">You&apos;re booked</h1>
+              <p className="mt-5 max-w-md animate-rise text-lg opacity-85 [animation-delay:120ms]">
+                See you soon, {first}. A confirmation is on its way to <span className="font-semibold">{b.customer_email}</span>.
               </p>
             </>
           ) : (
             <>
-              <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider ${status.tone}`}>{status.label}</span>
-              <h1 className="mt-5 font-display text-5xl font-semibold tracking-[-0.022em] [font-stretch:92%]">Your booking</h1>
+              <p className="mt-12"><span className={`inline-block rounded-sm bg-on-brand px-2 py-1 text-xs font-semibold uppercase tracking-wider ${status.tone.split(" ").find((c) => c.startsWith("text-")) ?? "text-ink"}`}>{status.label}</span></p>
+              <h1 className="sign mt-4 text-[clamp(3.5rem,13vw,7rem)]">Your booking</h1>
               {waiting && (
-                <p className="mx-auto mt-4 max-w-md text-muted">
+                <p className="mt-5 max-w-md text-lg opacity-85">
                   {sp.payment === "cancelled" ? "Payment wasn't completed. " : ""}
-                  We&apos;re holding this time for you for 30 minutes. Pay the {money(b.deposit_cents)} deposit to confirm it.
+                  We&apos;re holding this time for 30 minutes. Pay the {money(b.deposit_cents)} deposit to confirm it.
                 </p>
               )}
-              {b.hold_expired && <p className="mx-auto mt-4 max-w-md text-muted">The 30-minute hold ended before the deposit was paid, so this time was released.</p>}
+              {b.hold_expired && <p className="mt-5 max-w-md text-lg opacity-85">The 30-minute hold ended before the deposit was paid, so this time was released.</p>}
             </>
           )}
         </div>
+      </div>
 
-        {/* the ticket */}
-        <article className={`mt-12 animate-rise overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_40px_100px_-40px_rgb(0_0_0/0.8)] [animation-delay:280ms] ${b.status === "cancelled" ? "opacity-70" : ""}`}>
-          <div className="relative">
-            <Art seed={b.service_name} palette={look.palette} image={look.image} className="h-40" />
-            <div className="absolute inset-0 flex items-end justify-between gap-4 bg-gradient-to-t from-surface via-surface/50 to-transparent p-6">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand">{BUSINESS.name}</p>
-                <p className="mt-1 font-display text-3xl leading-tight">{b.service_name}</p>
+      <div className="mx-auto max-w-3xl px-5 pb-16">
+        {/* the appointment card, filled in */}
+        <article className={`-mt-6 animate-rise overflow-hidden rounded-lg border border-ink/15 bg-surface shadow-[0_24px_60px_-30px_rgb(0_0_0/0.35)] [animation-delay:200ms] ${b.status === "cancelled" ? "opacity-70" : ""}`}>
+          <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
+            <span className="flex items-center gap-3">
+              <Portrait name={b.staff_name} color={b.staff_color} image={TEAM_LOOK[b.staff_name]?.image} size={36} />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Appointment card</span>
+            </span>
+            <span aria-hidden className="size-3 rounded-full" style={{ background: look.swatch }} />
+          </div>
+          <dl className="space-y-4 px-6 py-6">
+            {lines.map(([k, v]) => (
+              <div key={k} className="flex items-baseline gap-4">
+                <dt className="w-14 shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{k}</dt>
+                <dd className={`flex-1 border-b border-ink/25 pb-1 font-semibold ${b.status === "cancelled" ? "line-through decoration-1" : ""} ${k === "Date" || k === "Time" ? "text-xl tabular-nums sm:text-2xl" : "text-lg"}`}>{v}</dd>
               </div>
-              <span className="flex items-center gap-2.5 rounded-full bg-paper/70 py-1 pl-1 pr-3.5 text-sm backdrop-blur">
-                <Portrait name={b.staff_name} color={b.staff_color} image={TEAM_LOOK[b.staff_name]?.image} size={30} />
-                {b.staff_name}
-              </span>
-            </div>
-          </div>
+            ))}
+          </dl>
 
-          <div className="grid grid-cols-2 gap-px bg-line">
-            <div className="bg-surface px-6 py-5">
-              <p className="text-xs uppercase tracking-wider text-faint">Date</p>
-              <p className="mt-1 font-display text-2xl">{dayLong(b.day)}</p>
-            </div>
-            <div className="bg-surface px-6 py-5">
-              <p className="text-xs uppercase tracking-wider text-faint">Time</p>
-              <p className="mt-1 font-display text-2xl tabular-nums">
-                {fmtTime12(b.start_min)} <span className="text-muted">– {fmtTime12(b.end_min)}</span>
-              </p>
-            </div>
-          </div>
-
-          <div className="ticket-notch border-t border-dashed border-line" />
-
-          <dl className="grid gap-x-8 gap-y-3 px-6 py-6 text-sm sm:grid-cols-2">
+          <dl className="space-y-2.5 border-t-2 border-dashed border-line px-6 py-5 text-sm">
             {rows.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4">
                 <dt className="text-muted">{k}</dt>
@@ -185,24 +164,24 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
         </article>
 
         {b.status === "confirmed" && (
-          <ul className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
+          <ul className="mt-8 grid gap-6 border-t-2 border-ink pt-6 text-sm sm:grid-cols-3">
             {[
               ["Find us", `${BUSINESS.address}. Two minutes from the station.`],
               ["Arrive early", "Come 5 minutes before so we can start on time."],
               ["Plans changed?", `Cancel here up to 2 hours before${b.paid_cents ? " for a full refund" : ""}.`],
             ].map(([t, d]) => (
-              <li key={t} className="rounded-2xl border border-line bg-surface/60 p-4">
-                <p className="font-medium">{t}</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted">{d}</p>
+              <li key={t}>
+                <p className="font-semibold">{t}</p>
+                <p className="mt-1 leading-relaxed text-muted">{d}</p>
               </li>
             ))}
           </ul>
         )}
 
-        <p className="mt-8 text-center text-xs text-muted">
-          Save this page. Your link is your booking: <span className="text-ink">/b/{b.code}</span>
+        <p className="mt-10 text-center text-xs text-muted">
+          Save this page. Your link is your booking: <span className="font-medium text-ink">/b/{b.code}</span>
         </p>
-        <div className="mt-6 flex justify-center">
+        <div className="mt-5 flex justify-center">
           <PoweredBy />
         </div>
       </div>

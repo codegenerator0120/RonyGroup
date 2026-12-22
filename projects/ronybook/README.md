@@ -6,12 +6,14 @@ Customers book in under a minute; staff see their day at a glance. RonyBook ship
 *Lumen Studio*, so it looks and works like a real salon from the first run.
 
 **Two faces, one product**
-- **The salon's booking site** (`/`): a warm, editorial design with a live "next openings" panel straight
-  from the availability engine, artwork for every service (photo slots ready: `src/lib/look.ts`), a
-  four-step booking flow with a live "ticket" summary, team and visit sections. Mobile-first, with a
-  sticky booking bar on phones.
-- **The owner's dashboard** (`/dashboard`): a dark product UI with KPI tiles (change vs the same day last
-  week), a week chart, the day calendar, services, team and emails.
+- **The salon's booking site** (`/`): chalk, ink and one chair-green, with signage type (Archivo at its
+  condensed width). A live board of next openings, the services as a printed price list, then **the book**:
+  a day strip and one column of open times per stylist, so a single tap picks the person and the time. An
+  appointment card fills in as you go; the confirmation page shows it filled in. Sticky booking bar on phones.
+- **The owner's dashboard** (`/dashboard`): a front desk, not an admin template. The week is the date picker,
+  the day is one sentence (with change vs the same day last week), a **Front desk** list (In the chair, Up
+  next, Later today, Done) and the day's appointment book, ruled every 15 minutes and coloured by service.
+  Plus services, team and emails. Design notes: [docs/10-ronybook-redesign.md](../../docs/10-ronybook-redesign.md).
 - **RonyBot, the AI receptionist** (Rony AI Labs): a chat bubble on the booking site. Customers ask in their
   own words ("haircut with Ava Saturday morning?"), get real open times as tappable chips, and book, move or
   cancel through **Confirm cards**. The owner gets Conversations, an Inbox for handoffs, and Bot settings.

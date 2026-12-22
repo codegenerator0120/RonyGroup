@@ -1,28 +1,23 @@
 /**
- * Art direction for the demo business. Every service and team member has a generated artwork
- * (gradients in its own palette) and an optional photo slot. Drop a photo into /public/images/...
- * and put its path here: the artwork is replaced automatically. Prompts: docs/05-ronybook-images.md
+ * Art direction for the demo business. Services have a calendar colour (a validated categorical
+ * palette: every block also carries its name, so colour is never the only cue) and an optional
+ * photo. Team members have an optional portrait. Drop a photo into /public/images/... and put its
+ * path here; until then a typeset block stands in. Prompts: docs/05-ronybook-images.md
  */
-export type Palette = readonly [string, string, string];
-
 export const HERO_IMAGE: string | null = null; // e.g. "/images/hero.jpg"
 
-export const SERVICE_LOOK: Record<string, { palette: Palette; image: string | null; tag?: string }> = {
-  "Haircut & style": { palette: ["#e8c48c", "#9a6b3f", "#2a1d14"], image: null, tag: "Most booked" },
-  "Color & gloss": { palette: ["#f0a38a", "#b4507a", "#2b1220"], image: null, tag: "Signature" },
-  "Beard trim": { palette: ["#d9a066", "#6b4a2f", "#1a1410"], image: null },
-  "Signature facial": { palette: ["#f3d9c4", "#9bb7a2", "#1d2420"], image: null, tag: "New" },
-  "Free consultation": { palette: ["#f4ede4", "#b9a993", "#26211c"], image: null },
+export const SERVICE_LOOK: Record<string, { swatch: string; image: string | null; tag?: string }> = {
+  "Haircut & style": { swatch: "#257de0", image: null, tag: "Most booked" },
+  "Color & gloss": { swatch: "#f47230", image: null, tag: "Signature" },
+  "Beard trim": { swatch: "#00b894", image: null },
+  "Signature facial": { swatch: "#6a4ce2", image: null, tag: "New" },
+  "Free consultation": { swatch: "#ee7fac", image: null },
 };
 
-const FALLBACKS: Palette[] = [
-  ["#e8c48c", "#7c5a3a", "#1f1712"],
-  ["#c9b6f2", "#6d5aa8", "#1b1630"],
-  ["#9fd3c7", "#3f7c70", "#11201d"],
-];
+const FALLBACKS = ["#f2a600", "#008a17", "#ec4647"];
 
 export function serviceLook(name: string, id: number) {
-  return SERVICE_LOOK[name] ?? { palette: FALLBACKS[id % FALLBACKS.length], image: null };
+  return SERVICE_LOOK[name] ?? { swatch: FALLBACKS[id % FALLBACKS.length], image: null };
 }
 
 export const TEAM_LOOK: Record<string, { image: string | null; bio: string }> = {
@@ -30,3 +25,10 @@ export const TEAM_LOOK: Record<string, { image: string | null; bio: string }> = 
   "Noah Park": { image: null, bio: "Sharp fades, classic shaves, and the steadiest hands in the studio." },
   "Mia Torres": { image: null, bio: "Skin first. Calm, thorough facials tailored to you." },
 };
+
+/** The demo team's colours. Older installs were seeded with brighter ones; db.ts moves them over. */
+export const STAFF_COLORS: [name: string, old: string, now: string][] = [
+  ["Ava Chen", "#4F7CFF", "#b4532a"],
+  ["Noah Park", "#A855F7", "#33507e"],
+  ["Mia Torres", "#FF7A59", "#7d6a2a"],
+];

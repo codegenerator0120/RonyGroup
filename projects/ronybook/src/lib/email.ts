@@ -57,18 +57,18 @@ function render(kind: EmailKind, b: Booking, extra: { refunded?: number; reason?
   rows.push(["Booking code", b.code]);
 
   const href = kind === "cancellation" ? `${appUrl()}/` : link;
-  const html = `<!doctype html><html><body style="margin:0;background:#f7f5f1;font-family:Inter,Segoe UI,Arial,sans-serif;color:#16171c">
+  const html = `<!doctype html><html><body style="margin:0;background:#f3f2ee;font-family:Archivo,Helvetica Neue,Segoe UI,Arial,sans-serif;color:#151514">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border:1px solid #e7e3dc;border-radius:16px">
-<tr><td style="padding:28px 28px 8px"><p style="margin:0;font:600 18px Georgia,serif">${esc(BUSINESS.name)}</p></td></tr>
-<tr><td style="padding:8px 28px 4px"><h1 style="margin:0;font:400 26px/1.2 Georgia,serif">${esc(copy.subject.split(":")[0])}</h1>
-<p style="margin:10px 0 0;color:#6b6e78;font-size:15px;line-height:1.5">${esc(copy.lead)}</p></td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border:1px solid #dcdad3;border-radius:8px;overflow:hidden">
+<tr><td style="padding:14px 28px;background:#1d4a37;color:#f3f2ee"><p style="margin:0;font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase">${esc(BUSINESS.name)}</p></td></tr>
+<tr><td style="padding:24px 28px 4px"><h1 style="margin:0;font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-.01em">${esc(copy.subject.split(":")[0])}</h1>
+<p style="margin:10px 0 0;color:#5f5e58;font-size:15px;line-height:1.5">${esc(copy.lead)}</p></td></tr>
 <tr><td style="padding:18px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">
-${rows.map(([k, v]) => `<tr><td style="padding:6px 0;color:#6b6e78">${esc(k)}</td><td style="padding:6px 0;text-align:right;font-weight:500">${esc(v)}</td></tr>`).join("")}
+${rows.map(([k, v]) => `<tr><td style="padding:6px 0;color:#5f5e58">${esc(k)}</td><td style="padding:6px 0;text-align:right;font-weight:500">${esc(v)}</td></tr>`).join("")}
 </table></td></tr>
-<tr><td style="padding:4px 28px 28px"><a href="${esc(href)}" style="display:inline-block;background:#16171c;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:500">${esc(copy.cta)}</a></td></tr>
+<tr><td style="padding:4px 28px 28px"><a href="${esc(href)}" style="display:inline-block;background:#1d4a37;color:#f3f2ee;text-decoration:none;padding:12px 22px;border-radius:6px;font-size:14px;font-weight:600">${esc(copy.cta)}</a></td></tr>
 </table>
-<p style="color:#a2a5ad;font-size:12px;margin:16px 0 0">${esc(BUSINESS.address)} · ${esc(BUSINESS.phone)} · Sent by RonyBook</p>
+<p style="color:#96948b;font-size:12px;margin:16px 0 0">${esc(BUSINESS.address)} · ${esc(BUSINESS.phone)} · Sent by RonyBook</p>
 </td></tr></table></body></html>`;
 
   const text = [copy.lead, "", ...rows.map(([k, v]) => `${k}: ${v}`), "", `${copy.cta}: ${href}`, "", `${BUSINESS.name} · ${BUSINESS.address} · ${BUSINESS.phone}`].join("\n");

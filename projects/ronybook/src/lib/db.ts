@@ -8,6 +8,7 @@ import path from "node:path";
 import { addDays, nowIn, parseTime, weekday } from "./slots";
 import { BUSINESS } from "./business";
 import { seedBot } from "../bot/seed";
+import { STAFF_COLORS } from "./look";
 
 export type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
 export type Db = { query: Query; tx: <R>(fn: (q: Query) => Promise<R>) => Promise<R> };
@@ -163,9 +164,9 @@ async function seed(db: Db) {
 
     const staff: [string, string, string, number[], [number, string, string][]][] = [
       // name, role, color, service sort indexes, [weekday, from, to]
-      ["Ava Chen", "Senior stylist", "#4F7CFF", [0, 1, 4], [[2, "09:00", "17:00"], [3, "09:00", "17:00"], [4, "11:00", "19:00"], [5, "09:00", "17:00"], [6, "09:00", "15:00"]]],
-      ["Noah Park", "Stylist & barber", "#A855F7", [0, 2, 4], [[1, "10:00", "18:00"], [2, "10:00", "18:00"], [4, "10:00", "18:00"], [5, "10:00", "19:00"], [6, "09:00", "16:00"]]],
-      ["Mia Torres", "Esthetician", "#FF7A59", [3, 4], [[1, "09:00", "16:00"], [3, "09:00", "16:00"], [4, "12:00", "20:00"], [6, "10:00", "16:00"]]],
+      ["Ava Chen", "Senior stylist", "#b4532a", [0, 1, 4], [[2, "09:00", "17:00"], [3, "09:00", "17:00"], [4, "11:00", "19:00"], [5, "09:00", "17:00"], [6, "09:00", "15:00"]]],
+      ["Noah Park", "Stylist & barber", "#33507e", [0, 2, 4], [[1, "10:00", "18:00"], [2, "10:00", "18:00"], [4, "10:00", "18:00"], [5, "10:00", "19:00"], [6, "09:00", "16:00"]]],
+      ["Mia Torres", "Esthetician", "#7d6a2a", [3, 4], [[1, "09:00", "16:00"], [3, "09:00", "16:00"], [4, "12:00", "20:00"], [6, "10:00", "16:00"]]],
     ];
     for (const [i, [name, role, color, svc, hours]] of staff.entries()) {
       const [{ id }] = await q<{ id: number }>("insert into staff (name, role, color, sort) values ($1, $2, $3, $4) returning id", [name, role, color, i]);
@@ -224,6 +225,8 @@ export function db(): Promise<Db> {
     for (const stmt of SCHEMA.split(";").map((s) => s.trim()).filter(Boolean)) await d.query(stmt);
     await seed(d);
     await seedBot(d);
+    // the demo team's old seed colours → the current ones (only if nobody changed them since)
+    for (const [name, old, now] of STAFF_COLORS) await d.query("update staff set color = $3 where name = $1 and upper(color) = upper($2)", [name, old, now]);
     return d;
   })().catch((err) => {
     g.__ronybookDb = undefined; // retry on the next request instead of caching the failure

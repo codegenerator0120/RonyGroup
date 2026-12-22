@@ -108,3 +108,41 @@ test("leaving frees the seat; changing level resets moves; empty rooms expire", 
   rooms.sweep();
   assert.equal(rooms.rooms.size, 0);
 });
+
+test("an Endless round sent by a player is checked, shared, and given to late joiners", () => {
+  const rooms = new Rooms();
+  const a = client(rooms);
+  a.send({ t: "create" });
+  const code = (a.inbox[0] as { code: string }).code;
+  const def = { id: "e3-42", name: "Amber Steps", par: 4, map: ["#####", "#A.a#", "#B.b#", "#####"] };
+  a.send({ t: "custom", def });
+  assert.deepEqual(a.last(), { t: "level", level: "e3-42", def });
+  const b = client(rooms);
+  b.send({ t: "join", code });
+  const room = b.inbox.find((m) => m.t === "room");
+  assert.ok(room && room.t === "room" && room.level === "e3-42");
+  assert.deepEqual(room.def, def);
+  // bad levels are refused and change nothing
+  const bad = [
+    { ...def, id: "1" },
+    { ...def, name: "<script>" },
+    { ...def, map: ["#####", "#A.a#", "#####"] }, // no Nox
+    { ...def, map: ["#####", "#A?a#", "#B.b#", "#####"] },
+    { ...def, map: Array(30).fill("#A.a#B.b#") },
+    { ...def, par: 0 },
+  ];
+  for (const d of bad) {
+    a.send({ t: "custom", def: d });
+    assert.deepEqual(a.last(), { t: "error", error: "bad" });
+  }
+  // a moves on the custom level are checked by the server's engine
+  a.send({ t: "move", dir: "right" });
+  assert.deepEqual(a.last(), { t: "op", op: { k: "move", who: 0, dir: "right" } });
+  // picking a normal level clears the custom one
+  a.send({ t: "level", level: "2" });
+  const c = client(rooms);
+  b.close();
+  c.send({ t: "join", code });
+  const r2 = c.inbox.find((m) => m.t === "room");
+  assert.ok(r2 && r2.t === "room" && r2.level === "2" && r2.def === undefined);
+});

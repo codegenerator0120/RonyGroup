@@ -762,3 +762,24 @@ b {
     transition: none !important;
   }
 }
+
+/* ---------- endless ---------- */
+.btn[disabled] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.lvl.endless .num {
+  color: var(--teal);
+}
+.lvl.endless .num::before {
+  content: "∞ ";
+}
+.modal.building h2 {
+  font-family: var(--pixel);
+  color: var(--teal);
+  text-shadow: 0 4px 0 var(--teal-deep);
+}
+.modal.building .small {
+  max-width: 30ch;
+  margin-inline: auto;
+}

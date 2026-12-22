@@ -31,6 +31,8 @@ export type Level = {
   h: number;
   tiles: Tile[];
   link: number[]; // plate/gate link id (1-4), 0 otherwise
+  plates: number[][]; // plate tile indexes for each link id
+  gates: number[]; // every gate tile
   start: State;
 };
 
@@ -87,6 +89,8 @@ export function parseLevel(def: LevelDef): Level {
   if (stones !== 0 && stones !== 2) throw new Error(`${def.id}: pact stones come in pairs`);
   return {
     id: def.id, name: def.name, hint: def.hint, par: def.par, w, h, tiles, link,
+    plates: [0, 1, 2, 3, 4].map((id) => tiles.flatMap((t, i) => (t === T.PLATE && link[i] === id ? [i] : []))),
+    gates: tiles.flatMap((t, i) => (t === T.GATE ? [i] : [])),
     start: { p: [sol, nox], crates: crates.sort((a, b) => a - b), filled: [], moves: 0, won: false },
   };
 }
@@ -104,9 +108,7 @@ const occupied = (s: State, i: number) => s.p[0] === i || s.p[1] === i || s.crat
 
 /** Is the plate set `id` held down by a character or a crate? */
 export function pressed(level: Level, s: State, id: number): boolean {
-  for (let i = 0; i < level.tiles.length; i++) {
-    if (level.tiles[i] === T.PLATE && level.link[i] === id && occupied(s, i)) return true;
-  }
+  for (const i of level.plates[id]) if (occupied(s, i)) return true;
   return false;
 }
 
@@ -156,7 +158,7 @@ function crateCanEnter(level: Level, s: State, i: number): boolean {
 const isWon = (level: Level, s: State) => level.tiles[s.p[0]] === T.EXIT_SUN && level.tiles[s.p[1]] === T.EXIT_MOON;
 
 /** Try to move one character. Returns the new state and what happened, or null if nothing moved. */
-export function move(level: Level, s: State, who: Who, dir: Dir): { state: State; events: Event[] } | null {
+export function move(level: Level, s: State, who: Who, dir: Dir, withEvents = true): { state: State; events: Event[] } | null {
   if (s.won) return null;
   const from = s.p[who];
   const to = step(level, from, dir);
@@ -191,7 +193,7 @@ export function move(level: Level, s: State, who: Who, dir: Dir): { state: State
   }
 
   // Report plates and gates that changed.
-  for (let i = 0; i < level.tiles.length; i++) {
+  if (withEvents) for (let i = 0; i < level.tiles.length; i++) {
     const t = level.tiles[i];
     if (t === T.PLATE) {
       const was = occupied(s, i);
@@ -216,7 +218,8 @@ export function bump(who: Who, dir: Dir): Event {
   return { k: "bump", who, dir };
 }
 
-export const stateKey = (s: State) => `${s.p[0]},${s.p[1]}|${s.crates.join(",")}|${s.filled.join(",")}`;
+/** A compact key for a state (tile indexes as characters), used by the solver. */
+export const stateKey = (s: State) => String.fromCharCode(s.p[0], s.p[1], ...s.crates, 65535, ...s.filled);
 
 /** Replays a list of operations from the level start. Used by the server and by joiners. */
 export type Op = { k: "move"; who: Who; dir: Dir } | { k: "undo" } | { k: "restart" };

@@ -86,3 +86,19 @@ Level editor, more than two players, leaderboards, accounts.
 - Level 1's hint explains the controls for the device and mode (keyboard, phone, online).
 - An arrow marks the character you control (online, or the active one on a phone).
 - The title screen plays itself: the solver's solutions to Crossfire, The pact and Mind the gap on a loop.
+
+## Endless mode (v1.1)
+
+- Asked for: "about infinite rounds… make them more difficult". Twelve hand-made levels stay as the story;
+  Endless adds rounds without end.
+- Each round is generated, solved and tidied (pieces that don't change the best solution are removed, unreachable
+  floor is walled in). Difficulty rises with the round: room size, crates, gates, pits, pact stones, a score
+  target (moves, pushes, fills, swaps, gates held for the partner, kinds of pieces) and a teamwork minimum.
+- The solver got faster for this (precomputed plate lists, a compact state key, no event lists while searching).
+- A Web Worker builds rounds; the next round is built while the current one is played, so "Next round" and
+  skips are usually instant. A 9-second budget keeps the slowest late rounds from stalling.
+- The run (seed, round, skips, built rounds) and the best round are kept in localStorage. 3 skips per run.
+- Online: a player's browser builds the round and sends it; the server checks it (id, name, size ≤ 24×20,
+  known tiles, parses) and gives it to both players and to anyone who rejoins.
+- Tests: 7 generator tests, 1 new room test (34 total). A new 18-step browser test plays rounds locally and
+  online, skips, reloads mid-run and checks the phone layout; the original 34-step test still passes.

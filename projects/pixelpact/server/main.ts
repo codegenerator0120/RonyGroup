@@ -58,7 +58,7 @@ server.on("request", (req, res) => {
 
 // Online rooms on /ws.
 const rooms = new Rooms();
-const wss = new WebSocketServer({ noServer: true, maxPayload: 1024 });
+const wss = new WebSocketServer({ noServer: true, maxPayload: 4096 });
 server.on("upgrade", (req, socket, head) => {
   if (new URL(req.url ?? "/", "http://x").pathname !== "/ws") return; // e.g. Vite's hot reload
   wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws));

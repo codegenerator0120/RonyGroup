@@ -209,7 +209,7 @@ export const projects: Project[] = [
     name: "Pixel Pact",
     division: "originals",
     tagline: "A co-op puzzle game you can only solve together",
-    description: "Sol walks on amber, Nox on teal, and no level can be finished alone. Twelve pixel puzzles with plates, crates and swapping stones. Play on one keyboard or online with a friend, right in the browser.",
+    description: "Sol walks on amber, Nox on teal, and no level can be finished alone. Twelve hand-made puzzles, then Endless: new rounds forever, each harder than the last, built and checked by a solver. Play on one keyboard or online with a friend, right in the browser.",
     tech: ["TypeScript", "Canvas", "WebSockets", "Node.js"],
     contributors: ["leo", "yuna", "daniel"],
     image: "/images/projects/pixelpact-title.png",

@@ -10,7 +10,8 @@
     "start": "node --experimental-strip-types --no-warnings server/main.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --no-warnings --test src/game/*.test.ts server/*.test.ts",
-    "par": "node --experimental-strip-types --no-warnings scripts/par.ts"
+    "par": "node --experimental-strip-types --no-warnings scripts/par.ts",
+    "gen": "node --experimental-strip-types --no-warnings scripts/gen.ts"
   },
   "dependencies": {
     "ws": "8.23.4"

@@ -1,6 +1,6 @@
 // Online rooms. The server is the referee: every move is checked with the same engine the players run,
 // then sent to both players in one order, so their games can never drift apart.
-import { DIRS, Game, parseLevel, type Dir, type Op, type Who } from "../src/game/engine.ts";
+import { DIRS, Game, parseLevel, type Dir, type LevelDef, type Op, type Who } from "../src/game/engine.ts";
 import { LEVELS } from "../src/game/levels.ts";
 
 export type ClientMsg =
@@ -10,18 +10,19 @@ export type ClientMsg =
   | { t: "undo" }
   | { t: "restart" }
   | { t: "level"; level: string }
+  | { t: "custom"; def: LevelDef } // an Endless round built by a player's browser
   | { t: "ping"; at: number };
 
 export type ServerMsg =
-  | { t: "room"; code: string; you: Who; level: string; ops: Op[]; peers: [boolean, boolean] }
+  | { t: "room"; code: string; you: Who; level: string; def?: LevelDef; ops: Op[]; peers: [boolean, boolean] }
   | { t: "op"; op: Op }
-  | { t: "level"; level: string }
+  | { t: "level"; level: string; def?: LevelDef }
   | { t: "peers"; peers: [boolean, boolean] }
   | { t: "ping"; who: Who; at: number }
   | { t: "error"; error: "not_found" | "full" | "bad" | "busy" };
 
 type Send = (msg: ServerMsg) => void;
-type Room = { code: string; level: string; game: Game; ops: Op[]; seats: [Send | null, Send | null]; idleSince: number };
+type Room = { code: string; level: string; def?: LevelDef; game: Game; ops: Op[]; seats: [Send | null, Send | null]; idleSince: number };
 
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ";
 const MAX_ROOMS = 1000;
@@ -29,6 +30,24 @@ const MAX_OPS = 5000;
 const IDLE_MS = 10 * 60 * 1000;
 
 const levelById = (id: string) => LEVELS.find((l) => l.id === id);
+
+/** Checks a level sent by a player: the right shape, a sane size, only known tiles, and it parses. */
+export function checkCustom(v: unknown): LevelDef | null {
+  if (!v || typeof v !== "object") return null;
+  const d = v as Record<string, unknown>;
+  if (typeof d.id !== "string" || !/^e\d{1,4}-\d{1,10}$/.test(d.id)) return null;
+  if (typeof d.name !== "string" || d.name.length > 40 || !/^[\w ]+$/.test(d.name)) return null;
+  if (!Number.isInteger(d.par) || (d.par as number) < 1 || (d.par as number) > 500) return null;
+  if (!Array.isArray(d.map) || d.map.length < 3 || d.map.length > 20) return null;
+  if (!d.map.every((r) => typeof r === "string" && r.length <= 24 && /^[ .#smoab*ABc1234!@$%]*$/.test(r))) return null;
+  const def: LevelDef = { id: d.id, name: d.name, par: d.par as number, map: d.map as string[] };
+  try {
+    parseLevel(def);
+  } catch {
+    return null;
+  }
+  return def;
+}
 
 export class Rooms {
   rooms = new Map<string, Room>();
@@ -70,7 +89,7 @@ export class Rooms {
       room = r;
       who = w;
       r.seats[w] = send;
-      send({ t: "room", code: r.code, you: w, level: r.level, ops: r.ops, peers: this.peers(r) });
+      send({ t: "room", code: r.code, you: w, level: r.level, ...(r.def ? { def: r.def } : {}), ops: r.ops, peers: this.peers(r) });
       this.broadcast(r, { t: "peers", peers: this.peers(r) });
     };
 
@@ -129,9 +148,19 @@ export class Rooms {
         const def = levelById(String(msg.level));
         if (!def) return send({ t: "error", error: "bad" });
         r.level = def.id;
+        r.def = undefined;
         r.game = new Game(parseLevel(def));
         r.ops = [];
         return this.broadcast(r, { t: "level", level: def.id });
+      }
+      if (msg.t === "custom") {
+        const def = checkCustom(msg.def);
+        if (!def) return send({ t: "error", error: "bad" });
+        r.level = def.id;
+        r.def = def;
+        r.game = new Game(parseLevel(def));
+        r.ops = [];
+        return this.broadcast(r, { t: "level", level: def.id, def });
       }
       if (msg.t === "ping") {
         const at = Number(msg.at);

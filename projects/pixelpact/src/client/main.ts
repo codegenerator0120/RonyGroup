@@ -2,7 +2,7 @@ import "@fontsource/silkscreen/400.css";
 import "@fontsource/silkscreen/700.css";
 import "@fontsource-variable/inter";
 import "./style.css";
-import { Game, NAMES, move as tryMove, parseLevel, type Dir, type Event, type Op, type Who } from "../game/engine.ts";
+import { Game, NAMES, move as tryMove, parseLevel, type Dir, type Event, type LevelDef, type Op, type Who } from "../game/engine.ts";
 import { LEVELS } from "../game/levels.ts";
 import { solve } from "../game/solver.ts";
 import type { ServerMsg } from "../../server/rooms.ts";
@@ -11,6 +11,7 @@ import { sprites } from "./sprites.ts";
 import { isMuted, setMuted, sfx } from "./audio.ts";
 import { load, record } from "./store.ts";
 import { Net } from "./net.ts";
+import { SKIPS, bestRound, build, isEndless, loadRun, newRun, newSeed, parseId, saveRun } from "./endless.ts";
 
 const stage = document.getElementById("stage") as HTMLCanvasElement;
 const ui = document.getElementById("ui") as HTMLElement;
@@ -18,13 +19,14 @@ const live = document.getElementById("live") as HTMLElement;
 const renderer = new Renderer(stage);
 const coarse = matchMedia("(pointer: coarse)").matches;
 
-type Screen = "title" | "levels" | "play";
-type Overlay = null | "win" | "pause" | "lobby" | "error";
+type Screen = "title" | "levels" | "play" | "building";
+type Overlay = null | "win" | "pause" | "lobby" | "error" | "building";
 
 const app = {
   screen: "title" as Screen,
   overlay: null as Overlay,
   game: null as Game | null,
+  def: null as LevelDef | null, // the level being played: one of the 12, or an Endless round
   index: 0,
   active: 0 as Who, // the character the touch pad moves in local play
   online: false,
@@ -48,10 +50,12 @@ const charImg = (w: Who, cls = "chip-img") => {
   return `<img class="${cls}" alt="" src="${(w ? sp.nox : sp.sol).open[0].toDataURL()}" width="14" height="14">`;
 };
 const levelDef = (i: number) => LEVELS[i];
-/** The level's hint; level 1 also explains the controls for this device and mode. */
-function hintFor(i: number) {
-  const def = levelDef(i);
-  if (def.id !== "1") return def.hint ?? "";
+const cur = () => app.def ?? LEVELS[app.index];
+const roundOf = (def: LevelDef = cur()) => parseId(def.id)?.round ?? 0;
+const label = (def: LevelDef = cur()) => (isEndless(def) ? `Round ${roundOf(def)}` : `Level ${app.index + 1}`);
+/** The level's hint; the first level (and the first Endless round) also explains the controls. */
+function hintFor() {
+  const def = cur();
   const how = coarse
     ? app.online
       ? "Use the pad to move."
@@ -59,6 +63,11 @@ function hintFor(i: number) {
     : app.online
       ? "WASD or the arrows move you."
       : "WASD moves Sol, the arrows move Nox.";
+  if (isEndless(def)) {
+    if (roundOf(def) !== 1) return "";
+    return `${how} Endless: every round is a brand-new puzzle, a little harder than the last.${app.online ? "" : ` ${SKIPS} skips per run.`}`;
+  }
+  if (def.id !== "1") return def.hint ?? "";
   return `${how} ${def.hint}`;
 }
 const nextIndex = () => (app.index + 1) % LEVELS.length;
@@ -101,12 +110,14 @@ function stepDemo(now: number) {
 }
 
 function showTitle() {
+  buildToken++;
   leaveOnline();
   app.screen = "title";
   app.overlay = null;
   app.game = null;
   const progress = load();
   const done = Object.keys(progress).length;
+  const best = bestRound();
   ui.innerHTML = `
     <div class="title">
       <header class="title-top">
@@ -116,8 +127,9 @@ function showTitle() {
       <footer class="title-bottom">
         <div class="menu">
           <button class="btn primary" data-act="play">${done ? "Continue" : "Play"}${coarse ? "" : ' <span class="kbd">Enter</span>'}</button>
-          <button class="btn" data-act="online">Play online with a friend</button>
+          <button class="btn" data-act="endless">Endless${best ? ` <span class="count">best round ${best}</span>` : ` <span class="count">new</span>`}</button>
           <button class="btn" data-act="levels">Levels${done ? ` <span class="count">${done}/12</span>` : ""}</button>
+          <button class="btn" data-act="online">Play online with a friend</button>
         </div>
         <div class="cast">
           <span class="cast-item">${charImg(0)}<b>Sol</b> walks on amber</span>
@@ -150,7 +162,7 @@ function showLevels() {
     const star = best !== undefined && best <= def.par;
     const img = still(parseLevel(def)).toDataURL();
     const status = best === undefined ? `<span class="muted">Par ${def.par}</span>` : `<span>${star ? "★ " : ""}Best ${best} · par ${def.par}</span>`;
-    const current = app.game && app.index === i ? " current" : "";
+    const current = app.game && cur().id === def.id ? " current" : "";
     return `<button class="card level-card${best !== undefined ? " done" : ""}${current}" data-level="${i}">
       <span class="thumb"><img src="${img}" alt=""></span>
       <span class="meta"><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="name">${esc(def.name)}</span></span>
@@ -174,26 +186,34 @@ function showLevels() {
 // ---------- playing ----------
 
 function startLevel(i: number, fromNet = false) {
-  demo = null;
   app.index = i;
+  playDef(levelDef(i), fromNet);
+}
+
+/** Starts any level: one of the 12, or an Endless round. Online, it asks the server to start it for both. */
+function playDef(def: LevelDef, fromNet = false) {
+  buildToken++;
+  demo = null;
+  app.def = def;
   app.screen = "play";
   app.overlay = null;
   app.hintMoves = 0;
-  const def = levelDef(i);
   const level = parseLevel(def);
   app.game = new Game(level);
   if (!fromNet && app.online) {
-    app.net?.send({ t: "level", level: def.id });
+    app.net?.send(isEndless(def) ? { t: "custom", def } : { t: "level", level: def.id });
     return;
   }
   renderHud();
   renderer.setLevel(level, app.game.state);
-  say(`Level ${i + 1}, ${def.name}. ${hintFor(i)}`);
-  history.replaceState(null, "", app.online && app.net?.code ? `?room=${app.net.code}` : `?level=${def.id}`);
+  say(`${label(def)}, ${def.name}. ${hintFor()}`);
+  history.replaceState(null, "", app.online && app.net?.code ? `?room=${app.net.code}` : isEndless(def) ? "?endless" : `?level=${def.id}`);
+  if (isEndless(def)) prefetchNext(def);
 }
 
 function renderHud() {
-  const def = levelDef(app.index);
+  const def = cur();
+  const endless = isEndless(def);
   const g = app.game!;
   const onlineBits = app.online
     ? `<span class="room-pill" title="Room code"><span class="dot ${app.peers[0] && app.peers[1] ? "on" : ""}"></span>Room ${app.net?.code ?? "…"}</span>`
@@ -205,7 +225,7 @@ function renderHud() {
     <header class="hud">
       <div class="hud-left">
         <button class="icon-btn" data-act="pause" aria-label="Menu">${icon("menu")}</button>
-        <div class="lvl"><span class="num">LEVEL ${app.index + 1}</span><span class="name">${esc(def.name)}</span></div>
+        <div class="lvl${endless ? " endless" : ""}"><span class="num">${endless ? `ROUND ${roundOf(def)}` : `LEVEL ${app.index + 1}`}</span><span class="name">${esc(def.name)}</span></div>
       </div>
       <div class="hud-mid" aria-label="Moves"><span class="moves" id="moves">${g.state.moves}</span><span class="par">moves · par ${def.par}</span></div>
       <div class="hud-right">
@@ -215,7 +235,7 @@ function renderHud() {
         <button class="icon-btn" data-act="sound" aria-label="Sound" aria-pressed="${!isMuted()}">${soundIcon()}</button>
       </div>
     </header>
-    ${hintFor(app.index) ? `<div class="hint" id="hint">${esc(hintFor(app.index))}</div>` : ""}
+    ${hintFor() ? `<div class="hint" id="hint">${esc(hintFor())}</div>` : ""}
     ${coarse ? touchPad() : `<footer class="legend">${legend}<span class="chip"><span class="kbd">Z</span> undo <span class="kbd">R</span> restart <span class="kbd">Esc</span> menu</span></footer>`}
     <div id="overlay"></div>`;
   renderer.marker = app.online ? app.you : coarse ? app.active : null;
@@ -287,9 +307,9 @@ function applyOp(op: Op) {
   }
   updateMoves();
   if (g.state.won && events.some((e) => e.k === "win")) {
-    const def = levelDef(app.index);
-    const r = record(def.id, g.state.moves);
-    setTimeout(() => showWin(g.state.moves, r.best), 900);
+    const def = cur();
+    const best = isEndless(def) ? endlessCleared(def) : record(def.id, g.state.moves).best;
+    setTimeout(() => showWin(g.state.moves, best), 900);
   } else if (app.overlay === "win" && !g.state.won) closeOverlay();
 }
 
@@ -339,7 +359,8 @@ function closeOverlay() {
 
 function showWin(moves: number, best: number) {
   if (app.screen !== "play") return;
-  const def = levelDef(app.index);
+  const def = cur();
+  if (isEndless(def)) return showEndlessWin(moves, best);
   const perfect = moves <= def.par;
   const last = app.index === LEVELS.length - 1;
   app.overlay = "win";
@@ -365,13 +386,26 @@ function showWin(moves: number, best: number) {
 
 function showPause() {
   app.overlay = "pause";
+  const endless = isEndless(cur());
+  const run = loadRun();
+  const skips = run?.skips ?? 0;
+  const endlessBits = endless
+    ? app.online
+      ? ""
+      : `<button class="btn" data-act="skip"${skips ? "" : " disabled"}>Skip this round <span class="count">${skips} left</span></button>
+        <button class="btn" data-act="newrun">Start a new run</button>`
+    : app.online
+      ? `<button class="btn" data-act="endless-online">Play Endless together</button>`
+      : "";
   overlayEl()!.innerHTML = `
     <div class="modal-back"><div class="modal pause" role="dialog" aria-label="Menu">
       <h2>Paused</h2>
+      ${endless ? `<p class="muted small">Endless · round ${roundOf()} · your best is round ${Math.max(bestRound(), 1)}</p>` : ""}
       <div class="col">
         <button class="btn primary" data-act="resume">Resume <span class="kbd">Esc</span></button>
-        <button class="btn" data-act="restart">Restart level</button>
-        <button class="btn" data-act="levels">Choose a level</button>
+        <button class="btn" data-act="restart">Restart ${endless ? "round" : "level"}</button>
+        ${endlessBits}
+        <button class="btn" data-act="levels">${endless ? "Play the 12 levels" : "Choose a level"}</button>
         ${app.online ? `<button class="btn" data-act="invite">Show the invite link</button>` : `<button class="btn" data-act="online">Play this online with a friend</button>`}
         <button class="btn" data-act="title">${app.online ? "Leave the room" : "Title screen"}</button>
       </div>
@@ -427,6 +461,168 @@ function toast(text: string) {
   setTimeout(() => t.remove(), 3200);
 }
 
+// ---------- endless ----------
+
+let buildToken = 0;
+
+/** Starts (or continues) this browser's Endless run, building the round first if it isn't ready. */
+async function startEndless(fresh = false) {
+  if (app.online) return startEndlessOnline();
+  const run = fresh ? newRun() : (loadRun() ?? newRun());
+  const id = `e${run.round}-${run.seed}`;
+  let def = run.current?.id === id ? run.current : run.next?.id === id ? run.next : undefined;
+  if (!def) {
+    const token = ++buildToken;
+    showBuilding(run.round);
+    try {
+      def = await build(run.round, run.seed);
+    } catch {
+      if (token === buildToken) showBuildError();
+      return;
+    }
+    if (token !== buildToken) return; // the player went elsewhere while it was building
+  }
+  const now = loadRun() ?? run;
+  if (now.seed === run.seed && now.round === run.round) {
+    now.current = def;
+    if (now.next?.id === def.id) now.next = undefined;
+    saveRun(now);
+  }
+  playDef(def);
+}
+
+/** Builds the next round in the background while this one is played. */
+function prefetchNext(def: LevelDef) {
+  const id = parseId(def.id);
+  if (!id) return;
+  build(id.round + 1, id.seed).then(
+    (d) => {
+      const run = loadRun();
+      if (!app.online && run && run.seed === id.seed && run.round === id.round) saveRun({ ...run, next: d });
+    },
+    () => {},
+  );
+}
+
+/** Records a cleared round. Returns the best round reached. */
+function endlessCleared(def: LevelDef): number {
+  const id = parseId(def.id)!;
+  const run = loadRun();
+  if (!run) return id.round;
+  run.best = Math.max(run.best, id.round);
+  if (!app.online && run.seed === id.seed && run.round === id.round) {
+    run.round++;
+    run.current = run.next?.id === `e${run.round}-${run.seed}` ? run.next : undefined;
+    run.next = undefined;
+  }
+  saveRun(run);
+  return run.best;
+}
+
+function skipRound() {
+  const run = loadRun();
+  const id = parseId(cur().id);
+  if (!run || !id || run.skips <= 0 || run.seed !== id.seed) return;
+  run.skips--;
+  run.round = id.round + 1;
+  run.current = run.next?.id === `e${run.round}-${run.seed}` ? run.next : undefined;
+  run.next = undefined;
+  saveRun(run);
+  closeOverlay();
+  toast(`Skipped. ${run.skips} skip${run.skips === 1 ? "" : "s"} left.`);
+  void startEndless();
+}
+
+async function startEndlessOnline() {
+  await sendEndlessRound(1, newSeed());
+}
+
+async function nextEndlessOnline() {
+  const id = parseId(cur().id);
+  if (id) await sendEndlessRound(id.round + 1, id.seed);
+}
+
+/** Online: builds a round and sends it to the room; skipped if the partner already started it. */
+async function sendEndlessRound(round: number, seed: number) {
+  const token = ++buildToken;
+  showBuilding(round);
+  let def: LevelDef;
+  try {
+    def = await build(round, seed);
+  } catch {
+    if (token === buildToken) showBuildError();
+    return;
+  }
+  if (token !== buildToken || !app.online) return;
+  if (isEndless(cur()) && roundOf() >= round && parseId(cur().id)?.seed === seed) return;
+  app.net?.send({ t: "custom", def });
+}
+
+function cancelBuild() {
+  buildToken++;
+  if (app.screen === "play") closeOverlay();
+  else showTitle();
+}
+
+/** "Building round N": over the board while playing, or on its own from the title screen. */
+function showBuilding(round: number) {
+  const card = `
+    <div class="modal-back"><div class="modal building" role="dialog" aria-labelledby="build-title" aria-busy="true">
+      <p class="eyebrow">Endless</p>
+      <h2 id="build-title">Round ${round}</h2>
+      <p class="waiting"><span class="dots"><i></i><i></i><i></i></span>Building a new puzzle</p>
+      <p class="muted small">Every round is made fresh and checked by a solver, so it can always be done.</p>
+      <div class="row"><button class="btn" data-act="cancel-build">Cancel</button></div>
+    </div></div>`;
+  if (app.screen === "play" && overlayEl()) {
+    app.overlay = "building";
+    overlayEl()!.innerHTML = card;
+  } else {
+    app.screen = "building";
+    app.overlay = null;
+    ui.innerHTML = card;
+  }
+  say(`Building round ${round}.`);
+}
+
+function showBuildError() {
+  const html = `
+    <div class="modal-back"><div class="modal" role="alertdialog" aria-labelledby="err-title">
+      <h2 id="err-title">That round wouldn't build.</h2>
+      <div class="row">
+        <button class="btn primary" data-act="endless">Try again</button>
+        <button class="btn" data-act="title">Title screen</button>
+      </div>
+    </div></div>`;
+  if (app.screen === "play" && overlayEl()) overlayEl()!.innerHTML = html;
+  else ui.innerHTML = html;
+}
+
+function showEndlessWin(moves: number, best: number) {
+  const def = cur();
+  const round = roundOf(def);
+  const perfect = moves <= def.par;
+  app.overlay = "win";
+  overlayEl()!.innerHTML = `
+    <div class="modal-back"><div class="modal win" role="dialog" aria-labelledby="win-title">
+      <p class="eyebrow">Endless · ${esc(def.name)}</p>
+      <h2 id="win-title">Round ${round} cleared!</h2>
+      <div class="score">
+        <div><span class="big">${moves}</span><span class="lbl">moves</span></div>
+        <div><span class="big">${def.par}</span><span class="lbl">par</span></div>
+        <div><span class="big">${Math.max(best, round)}</span><span class="lbl">best round</span></div>
+      </div>
+      <p class="verdict ${perfect ? "perfect" : ""}">${perfect ? "★ Perfect pact. Not a single wasted step." : `Done in ${moves - def.par} more than par.`} Round ${round + 1} is a little harder.</p>
+      <div class="row">
+        <button class="btn primary" data-act="next">Round ${round + 1}${coarse ? "" : ' <span class="kbd">Enter</span>'}</button>
+        <button class="btn" data-act="restart">Play again</button>
+        ${app.online ? "" : `<button class="btn" data-act="title">Title screen</button>`}
+      </div>
+    </div></div>`;
+  say(`Round ${round} cleared in ${moves} moves. Par is ${def.par}.`);
+  ($('[data-act="next"]') as HTMLButtonElement | null)?.focus();
+}
+
 // ---------- online ----------
 
 function startOnline(code?: string) {
@@ -440,14 +636,19 @@ function startOnline(code?: string) {
     if (s === "lost") toast("Connection lost. Reconnecting…");
   };
   if (code) net.code = code.toUpperCase();
-  else net.send({ t: "create", level: levelDef(app.screen === "play" ? app.index : firstUnfinished()).id });
+  else {
+    const playing = app.screen === "play" && app.def;
+    net.send({ t: "create", level: playing && !isEndless(app.def) ? app.def!.id : levelDef(playing ? app.index : firstUnfinished()).id });
+    if (playing && isEndless(app.def)) net.send({ t: "custom", def: app.def! });
+  }
   net.open();
   if (!code) {
     demo = null;
     app.screen = "play";
     if (!app.game) {
       app.index = firstUnfinished();
-      app.game = new Game(parseLevel(levelDef(app.index)));
+      app.def = levelDef(app.index);
+      app.game = new Game(parseLevel(app.def));
       renderer.setLevel(app.game.level, app.game.state);
     }
     renderHud();
@@ -461,14 +662,16 @@ function onNet(m: ServerMsg) {
     app.you = m.you;
     app.peers = m.peers;
     const i = LEVELS.findIndex((l) => l.id === m.level);
-    app.index = i < 0 ? 0 : i;
-    app.game = new Game(parseLevel(levelDef(app.index)));
+    if (i >= 0) app.index = i;
+    app.def = m.def ?? levelDef(Math.max(0, i));
+    app.game = new Game(parseLevel(app.def));
     for (const op of m.ops) app.game.apply(op);
     app.screen = "play";
     demo = null;
     renderHud();
     renderer.setLevel(app.game.level, app.game.state);
     history.replaceState(null, "", `?room=${m.code}`);
+    if (isEndless(app.def)) prefetchNext(app.def);
     if (!(m.peers[0] && m.peers[1]) || wasLobby) showLobby();
     if (m.peers[0] && m.peers[1]) {
       closeOverlay();
@@ -477,6 +680,7 @@ function onNet(m: ServerMsg) {
   } else if (m.t === "op") {
     applyOp(m.op);
   } else if (m.t === "level") {
+    if (m.def) return playDef(m.def, true);
     const i = LEVELS.findIndex((l) => l.id === m.level);
     startLevel(i < 0 ? 0 : i, true);
   } else if (m.t === "peers") {
@@ -546,6 +750,8 @@ addEventListener("keydown", (e) => {
   if (e.code === "Escape") {
     e.preventDefault();
     if (app.screen === "levels") return back();
+    if (app.screen === "building") return showTitle();
+    if (app.overlay === "building") return cancelBuild();
     if (app.screen === "play") {
       if (app.overlay === "pause") return closeOverlay();
       if (!app.overlay) return showPause();
@@ -653,6 +859,16 @@ ui.addEventListener("click", (e) => {
       return showLevels();
     case "online":
       return startOnline();
+    case "endless":
+      return void startEndless();
+    case "newrun":
+      return void startEndless(true);
+    case "skip":
+      return skipRound();
+    case "endless-online":
+      return void startEndlessOnline();
+    case "cancel-build":
+      return cancelBuild();
     case "back":
       return back();
     case "pause":
@@ -691,6 +907,7 @@ ui.addEventListener("click", (e) => {
 
 function next() {
   closeOverlay();
+  if (isEndless(cur())) return void (app.online ? nextEndlessOnline() : startEndless());
   startLevel(app.index === LEVELS.length - 1 ? 0 : nextIndex());
 }
 
@@ -726,7 +943,10 @@ function loop(now: number) {
 const params = new URLSearchParams(location.search);
 const room = params.get("room");
 const lvl = params.get("level");
-if (room && /^[A-Za-z]{4}$/.test(room)) {
+if (params.has("endless")) {
+  showTitle();
+  void startEndless();
+} else if (room && /^[A-Za-z]{4}$/.test(room)) {
   showTitle();
   startOnline(room);
 } else if (lvl && LEVELS.some((l) => l.id === lvl)) {
@@ -737,4 +957,4 @@ if (room && /^[A-Za-z]{4}$/.test(room)) {
 requestAnimationFrame(loop);
 
 // For tests and curious players: window.pixelpact exposes the current game.
-(window as unknown as { pixelpact: unknown }).pixelpact = { app, LEVELS };
+(window as unknown as { pixelpact: unknown }).pixelpact = { app, LEVELS, loadRun };

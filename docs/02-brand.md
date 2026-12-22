@@ -1,5 +1,7 @@
 # Rony Group: Brand Guide (v1, decided by the CEO)
 
+> **Replaced** on 2026-12-22 by [12-portfolio-redesign.md](12-portfolio-redesign.md). Kept for history: the dark gradient look below read as AI-made.
+
 ## Idea
 **"Converge":** separate pieces come together into one whole, the way people come together into one team.
 

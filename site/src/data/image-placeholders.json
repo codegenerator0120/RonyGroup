@@ -4,65 +4,25 @@
     "height": 1600,
     "blurDataURL": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAQCdASoQAAoAA4BaJZwAAuzXsUDBwAD+76EJAh7B8iXdNebxvXTCyT+80J2h3ZVEFNLOGzUDmzpW1l4UGalAq4UwAA=="
   },
-  "/images/projects/documind.png": {
-    "width": 1600,
-    "height": 1000,
-    "blurDataURL": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoQAAoAA4BaJbAC7AD2OsfmstAA/vXcjn5MwYZskF+KFe09u4AgrASzA3K3iTGf0eDWHngiZi2NeNeo+U9IhSJD85AAAA=="
-  },
   "/images/projects/huddle-sun.png": {
     "width": 2560,
     "height": 1600,
     "blurDataURL": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoQAAoAA4BaJZQC7AEPAFt+sxQAAP7ts5E3Po0qpHh3G70VcTZad+B7rEtzV3hqEoSdhPY7VZG9eDIhkireL0tfxDCDTsgA"
-  },
-  "/images/projects/huddle.png": {
-    "width": 1600,
-    "height": 1000,
-    "blurDataURL": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADQAQCdASoQAAoAA4BaJZgC7AEfnQQ80AD+9uA2YZAC4bXoTCdlIKI2Zt0BxObrah488gdXgt5lAEgAAAA="
   },
   "/images/projects/pixelpact-title.png": {
     "width": 1600,
     "height": 1000,
     "blurDataURL": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoQAAoAA4BaJYgCdAEPhp7GgAD+9LAT9H0yguM+qUxI6g+e3sjqGS2gtqEbxTiYYSWiTKXBDQPCuKa+n9LegAAA"
   },
-  "/images/projects/pixelpact.png": {
-    "width": 1600,
-    "height": 1000,
-    "blurDataURL": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABwAgCdASoQAAoAA4BaJagCdH8AGJnil/odiOoAAP70v1tFczcJmqKtkPZleL1RzHt6Kv2Q4gGsvsbBtjYHLWzvGRJZeeSHROileFdKzbQclyx/nCgCGgAA"
-  },
   "/images/projects/ronyboard-ledger.png": {
     "width": 2560,
     "height": 1600,
     "blurDataURL": "data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAABQAQCdASoQAAoAA4BaJZwABDOAAP7xPjFv+jCp9ipUVbYSculAvCY2mN6pDgAA"
   },
-  "/images/projects/ronyboard.png": {
-    "width": 1600,
-    "height": 1000,
-    "blurDataURL": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAAAQAgCdASoQAAoAA4BaJaACdAEPAoX8NNxgAP73xg3M9lFS1qZsJ+MXGBnZwtf9iHK4FBbNmcsl/rZsH1W64AAA"
-  },
   "/images/projects/ronybook-book.png": {
     "width": 2560,
     "height": 1600,
     "blurDataURL": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACwAQCdASoQAAoAA4BaJQAAXNma3U4AAP5BL7LM0DN9CXl1ZO3YjlPLFrUQ2/eWfYJsbgk/RfQUPHISn0rcMrz2hWXx9ixSs8mMXALFt1Bj8HwoULw1AAAA"
-  },
-  "/images/projects/ronybook-screen.png": {
-    "width": 1600,
-    "height": 1000,
-    "blurDataURL": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADwAQCdASoQAAoAA4BaJZwC7AEPArvoceAA/vXaw26cDiNr+LWMNxxXZNuoc9SajFytgAAA"
-  },
-  "/images/projects/ronybook.png": {
-    "width": 1600,
-    "height": 1000,
-    "blurDataURL": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoQAAoAA4BaJbACdAEPewHLuaAA/vbg234Q20DS7xOTN6c+Qhfq/ZEI1+6CeZi0GW7HNvAWg5Q4AA=="
-  },
-  "/images/projects/ronybot-chat.png": {
-    "width": 1600,
-    "height": 1000,
-    "blurDataURL": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAABQAQCdASoQAAoAA4BaJZwABe9AAP7xXwMdSQ8teu407cu0P/yyuMbHkUhBXgp2/k+AAA=="
-  },
-  "/images/projects/ronybot.png": {
-    "width": 1600,
-    "height": 1000,
-    "blurDataURL": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADwAQCdASoQAAoAA4BaJagC7AEPfsV0DMAA/veYTxvf3EV7u7WSB/LCFgpQbDb7CMoqMzSV3ubE3sMZAAA="
   },
   "/images/team/alex.png": {
     "width": 1024,

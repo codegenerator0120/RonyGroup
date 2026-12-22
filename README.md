@@ -12,6 +12,10 @@ The team portfolio site for Rony Group: one team, three divisions (Studio · AI 
 | `docs/03-gpt-prompts.md` | Image prompts to run in GPT |
 | `site/` | The website (Next.js + Tailwind + Motion) |
 | `projects/ronybook/` | **RonyBook**: appointment booking for salons & clinics ([README](projects/ronybook/README.md)) |
+| `projects/ronyboard/` | **RonyBoard**: sales & inventory dashboard for small shops ([README](projects/ronyboard/README.md)) |
+| `projects/huddle/` | **Huddle**: async stand-ups for remote teams ([README](projects/huddle/README.md)) |
+| `projects/pixelpact/` | **Pixel Pact**: a co-op puzzle game for two, with Endless mode ([README](projects/pixelpact/README.md)) |
+| `projects/documind/` | **DocuMind**: a document's key parts marked in the text, by an AI model in your browser ([README](projects/documind/README.md)) |
 
 ## Run the site
 ```bash

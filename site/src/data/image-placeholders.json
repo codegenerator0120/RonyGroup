@@ -1,18 +1,38 @@
 {
+  "/images/projects/documind-reader.png": {
+    "width": 2560,
+    "height": 1600,
+    "blurDataURL": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAQCdASoQAAoAA4BaJZwAAuzXsUDBwAD+76EJAh7B8iXdNebxvXTCyT+80J2h3ZVEFNLOGzUDmzpW1l4UGalAq4UwAA=="
+  },
   "/images/projects/documind.png": {
     "width": 1600,
     "height": 1000,
     "blurDataURL": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoQAAoAA4BaJbAC7AD2OsfmstAA/vXcjn5MwYZskF+KFe09u4AgrASzA3K3iTGf0eDWHngiZi2NeNeo+U9IhSJD85AAAA=="
+  },
+  "/images/projects/huddle-today.png": {
+    "width": 1600,
+    "height": 1000,
+    "blurDataURL": "data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAABQAQCdASoQAAoAA4BaJZwABDOAAP7znOdofCsUnOeCmYEgb1HH+AAA"
   },
   "/images/projects/huddle.png": {
     "width": 1600,
     "height": 1000,
     "blurDataURL": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADQAQCdASoQAAoAA4BaJZgC7AEfnQQ80AD+9uA2YZAC4bXoTCdlIKI2Zt0BxObrah488gdXgt5lAEgAAAA="
   },
+  "/images/projects/pixelpact-title.png": {
+    "width": 1600,
+    "height": 1000,
+    "blurDataURL": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoQAAoAA4BaJYgCdAEPhp7GgAD+9LAT9H0yguM+qUxI6g+e3sjqGS2gtqEbxTiYYSWiTKXBDQPCuKa+n9LegAAA"
+  },
   "/images/projects/pixelpact.png": {
     "width": 1600,
     "height": 1000,
     "blurDataURL": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABwAgCdASoQAAoAA4BaJagCdH8AGJnil/odiOoAAP70v1tFczcJmqKtkPZleL1RzHt6Kv2Q4gGsvsbBtjYHLWzvGRJZeeSHROileFdKzbQclyx/nCgCGgAA"
+  },
+  "/images/projects/ronyboard-ledger.png": {
+    "width": 2560,
+    "height": 1600,
+    "blurDataURL": "data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAABQAQCdASoQAAoAA4BaJZwABDOAAP7xPjFv+jCp9ipUVbYSculAvCY2mN6pDgAA"
   },
   "/images/projects/ronyboard.png": {
     "width": 1600,

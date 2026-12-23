@@ -1,13 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Plain static files in /out, hosted on Cloudflare (see wrangler.jsonc).
+  output: "export",
   images: {
-    // Serve AVIF first, WebP as fallback; PNG masters stay in /public.
-    formats: ["image/avif", "image/webp"],
-    qualities: [75],
-    minimumCacheTTL: 60 * 60 * 24 * 7,
+    // No image server on a static host: WebP sizes are made at build time
+    // (scripts/gen-optimized-images.mjs) and picked by this loader.
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.mjs",
   },
   turbopack: {
     rules: {

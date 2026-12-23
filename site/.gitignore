@@ -42,3 +42,6 @@ next-env.d.ts
 
 # source archives
 *.zip
+
+# pre-generated WebP images (scripts/gen-optimized-images.mjs)
+/public/_img/

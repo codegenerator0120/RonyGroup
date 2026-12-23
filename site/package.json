@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "next build --webpack",
-    "start": "next start",
+    "build": "node scripts/gen-optimized-images.mjs && next build --webpack",
+    "start": "npx -y serve@14 out -l 3000",
     "lint": "eslint",
     "postinstall": "node scripts/patch-next-rename.mjs",
     "images": "node scripts/gen-image-placeholders.mjs"

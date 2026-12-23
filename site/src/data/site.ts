@@ -51,6 +51,7 @@ export const site = {
   intro:
     "We're a team of developers who design, build, and launch software together: web apps for businesses, AI that automates work, and products of our own.",
   email: "kevin@ronygroup.dev",
+  phone: "+1 929 786 2175",
   github: "https://github.com/rony-group", // PLACEHOLDER
   linkedin: "https://www.linkedin.com/company/rony-group", // PLACEHOLDER
   x: "https://x.com/ronygroup", // PLACEHOLDER

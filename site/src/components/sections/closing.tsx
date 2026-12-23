@@ -72,6 +72,7 @@ export function Contact() {
             />
             <Reveal delay={0.2} className="mt-10 flex flex-col gap-3 text-sm">
               <a href={`mailto:${site.email}`} className="flex w-fit items-center gap-2 text-ink hover:underline">{site.email}</a>
+              <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="flex w-fit items-center gap-2 text-ink hover:underline">{site.phone}</a>
               <div className="flex gap-4 text-muted">
                 <a href={site.github} className="hover:text-ink">GitHub</a>
                 <a href={site.linkedin} className="hover:text-ink">LinkedIn</a>

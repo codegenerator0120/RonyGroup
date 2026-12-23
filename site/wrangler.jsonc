@@ -1,10 +1,15 @@
-// Cloudflare Workers (free plan): serves the static site built into ./out.
+// Cloudflare Workers static site "ronygroup" (free plan): serves ./out
+// at ronygroup.dev and www.ronygroup.dev. Redeploy: npm run deploy
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "rony-group",
+  "name": "ronygroup",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./out",
     "not_found_handling": "404-page"
-  }
+  },
+  "routes": [
+    { "pattern": "ronygroup.dev", "custom_domain": true },
+    { "pattern": "www.ronygroup.dev", "custom_domain": true }
+  ]
 }

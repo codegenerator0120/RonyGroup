@@ -6,10 +6,10 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["latin"] });
 
-// Set NEXT_PUBLIC_SITE_URL to the real domain when launching (Vercel's production URL is used automatically).
+// Live address of the site (Cloudflare). NEXT_PUBLIC_SITE_URL overrides it, e.g. for a preview.
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://ronygroup.dev");
 
 const title = "Rony Group: Many minds. One build.";
 const description =

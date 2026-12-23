@@ -1,0 +1,3 @@
+# Cloudflare: do not upload the original PNG masters; the site serves the
+# WebP sizes in /_img (scripts/gen-optimized-images.mjs).
+/images/
